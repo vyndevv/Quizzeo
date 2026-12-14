@@ -1,0 +1,8 @@
+- [] Landing page
+- [] Création de compte
+- [] Connexion
+- [] Styliser les 3 premières pages
+- [] Création de quizz
+- [] Rendre les quizz jouable
+- [] Ajouter différents types de quizz (slider, diagramme, etc...)
+- [] 
