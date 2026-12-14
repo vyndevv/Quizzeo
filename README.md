@@ -1,2 +1,2 @@
-# Quizzeo - Thelyo & Gary
+# Quizzeo - Thelyo & Gary & Sajed & Alessio
 
