@@ -11,6 +11,29 @@
     <link rel="stylesheet" href="/src/style/createquizz.css">
 
     <title>Créer un quiz — Quizzeo</title>
+
+    <style>
+        html.auth-pending body {
+            visibility: hidden;
+        }
+    </style>
+
+    <script>
+        // Accès réservé aux utilisateurs connectés.
+        document.documentElement.classList.add("auth-pending");
+
+        fetch("/api/me.php", { credentials: "same-origin" })
+            .then(function (res) {
+                if (!res.ok) {
+                    window.location.replace("connexion.html");
+                    return;
+                }
+                document.documentElement.classList.remove("auth-pending");
+            })
+            .catch(function () {
+                window.location.replace("connexion.html");
+            });
+    </script>
 </head>
 
 <body>
@@ -453,13 +476,41 @@
 
             if (!quizForm.reportValidity()) return;
 
-            // Pour le moment, les données sont préparées côté navigateur.
-            // Elles seront envoyées à l'API lors de l'intégration backend.
-            console.log("Quiz préparé :", quizData);
+            const submitBtn = quizForm.querySelector(".submit-btn");
+            submitBtn.disabled = true;
 
-            feedback.textContent =
-                "Votre quiz est correctement préparé ! L'enregistrement sera disponible après la connexion à la base de données.";
-            feedback.className = "feedback-success";
+            fetch("/api/create_quiz.php", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(quizData)
+            })
+                .then(function (response) {
+                    return response.json()
+                        .catch(function () {
+                            return { success: false, message: "Erreur serveur, veuillez réessayer." };
+                        })
+                        .then(function (body) {
+                            return { ok: response.ok, body: body };
+                        });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.body.success) {
+                        feedback.textContent = result.body.message || "Erreur lors de la création du quiz.";
+                        feedback.className = "feedback-error";
+                        return;
+                    }
+
+                    feedback.textContent = "Quiz créé avec succès !";
+                    feedback.className = "feedback-success";
+                })
+                .catch(function () {
+                    feedback.textContent = "Impossible de contacter le serveur.";
+                    feedback.className = "feedback-error";
+                })
+                .finally(function () {
+                    submitBtn.disabled = false;
+                });
         });
     </script>
 
