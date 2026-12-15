@@ -347,6 +347,130 @@ body {
     border-top: 0;
 }
 
+/* Carte séparée pour les quiz créés par l'utilisateur. */
+.auth-card.account-quizzes-card {
+    display: block;
+    width: 100%;
+    max-width: 1140px;
+    padding: 30px 38px;
+}
+
+.account-quizzes-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(28, 33, 56, 0.1);
+}
+
+.account-quizzes-title {
+    margin: 0;
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.account-quizzes-count {
+    color: rgba(28, 33, 56, 0.5);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.account-quizzes-list {
+    display: grid;
+}
+
+.account-quizzes-empty {
+    margin: 0;
+    padding: 18px 0 4px;
+    color: rgba(28, 33, 56, 0.55);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13px;
+}
+
+.account-quiz {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 2px;
+    border-bottom: 1px solid rgba(28, 33, 56, 0.08);
+}
+
+.account-quiz:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+}
+
+.account-quiz-text {
+    min-width: 0;
+}
+
+.account-quiz-title {
+    margin: 0;
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.account-quiz-meta {
+    margin: 3px 0 0;
+    color: rgba(28, 33, 56, 0.5);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.account-quiz-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+}
+
+.account-quiz-statut {
+    color: rgba(28, 33, 56, 0.55);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.account-quiz-action {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(250, 205, 80, 0.6);
+    background: rgba(250, 205, 80, 0.16);
+    color: var(--accent-hover);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.account-quiz-action:hover {
+    background: rgba(250, 205, 80, 0.26);
+    border-color: rgba(250, 205, 80, 0.8);
+    transform: translateY(-1px);
+}
+
+.account-quiz-action:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+}
+
+.account-quiz-action:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
 .account-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;

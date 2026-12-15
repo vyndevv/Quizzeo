@@ -237,6 +237,16 @@
             </div>
         </section>
 
+        <section class="auth-card account-quizzes-card" aria-labelledby="account-quizzes-title">
+            <div class="account-quizzes-head">
+                <h2 class="account-quizzes-title" id="account-quizzes-title">Mes quiz</h2>
+                <span class="account-quizzes-count" id="account-quizzes-count"></span>
+            </div>
+            <div class="account-quizzes-list" id="account-quizzes-list">
+                <p class="account-quizzes-empty">Chargement de vos quiz…</p>
+            </div>
+        </section>
+
         <p class="auth-note">Vos quiz et vos résultats restent liés à votre compte Quizzeo.</p>
     </main>
 
@@ -327,10 +337,140 @@
             .then(function (json) {
                 if (!json || !json.user) return;
                 renderUser(json.user);
+                loadMyQuizzes();
             })
             .catch(function () {
                 setFeedback("Impossible de contacter le serveur.", "error");
             });
+
+        var STATUTS = {
+            brouillon: "Brouillon",
+            lance: "Lancé",
+            termine: "Terminé"
+        };
+
+        var NEXT_STATUT = {
+            brouillon: { statut: "lance", label: "Publier" },
+            lance: { statut: "termine", label: "Clôturer" }
+        };
+
+        // Change le statut d'un quiz puis recharge la liste.
+        function changeQuizStatut(idQuiz, statut, button) {
+            fetch("/api/update_quiz_status.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ id_quiz: idQuiz, statut: statut })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.json.success) {
+                        setFeedback(result.json.message || "Impossible de modifier le statut.", "error");
+                        if (button) button.disabled = false;
+                        return;
+                    }
+                    setFeedback(result.json.message || "Statut du quiz mis à jour.", "success");
+                    loadMyQuizzes();
+                })
+                .catch(function () {
+                    setFeedback("Impossible de contacter le serveur.", "error");
+                    if (button) button.disabled = false;
+                });
+        }
+
+        // Formate une date MySQL sans l'heure.
+        function formatShortDate(value) {
+            if (!value) return "—";
+            var date = new Date(value.replace(" ", "T"));
+            if (isNaN(date.getTime())) return value;
+            return new Intl.DateTimeFormat("fr-FR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }).format(date);
+        }
+
+        // Charge et affiche les quiz créés par l'utilisateur connecté.
+        function loadMyQuizzes() {
+            var list = document.getElementById("account-quizzes-list");
+            var count = document.getElementById("account-quizzes-count");
+
+            fetch("/api/my_quizzes.php", { credentials: "same-origin" })
+                .then(function (res) {
+                    if (!res.ok) throw new Error("Erreur serveur");
+                    return res.json();
+                })
+                .then(function (json) {
+                    var quizzes = (json && json.quizzes) || [];
+                    list.innerHTML = "";
+                    count.textContent = quizzes.length + " quiz";
+
+                    if (quizzes.length === 0) {
+                        var empty = document.createElement("p");
+                        empty.className = "account-quizzes-empty";
+                        empty.textContent = "Vous n'avez pas encore créé de quiz.";
+                        list.appendChild(empty);
+                        return;
+                    }
+
+                    quizzes.forEach(function (quiz) {
+                        var item = document.createElement("article");
+                        item.className = "account-quiz";
+
+                        var text = document.createElement("div");
+                        text.className = "account-quiz-text";
+
+                        var title = document.createElement("h3");
+                        title.className = "account-quiz-title";
+                        title.textContent = quiz.titre;
+                        text.appendChild(title);
+
+                        var meta = document.createElement("p");
+                        meta.className = "account-quiz-meta";
+                        meta.textContent =
+                            formatShortDate(quiz.date_creation) +
+                            " · " + quiz.nb_questions + (quiz.nb_questions > 1 ? " questions" : " question");
+                        text.appendChild(meta);
+
+                        var side = document.createElement("div");
+                        side.className = "account-quiz-side";
+
+                        var statut = document.createElement("span");
+                        statut.className = "account-quiz-statut";
+                        statut.textContent = STATUTS[quiz.statut] || quiz.statut;
+                        side.appendChild(statut);
+
+                        // Bouton pour passer au statut suivant : brouillon → lancé → terminé.
+                        var prochain = NEXT_STATUT[quiz.statut];
+                        if (prochain) {
+                            var action = document.createElement("button");
+                            action.type = "button";
+                            action.className = "account-quiz-action";
+                            action.textContent = prochain.label;
+                            action.addEventListener("click", function () {
+                                action.disabled = true;
+                                changeQuizStatut(quiz.id_quiz, prochain.statut, action);
+                            });
+                            side.appendChild(action);
+                        }
+
+                        item.appendChild(text);
+                        item.appendChild(side);
+                        list.appendChild(item);
+                    });
+                })
+                .catch(function () {
+                    list.innerHTML = "";
+                    var error = document.createElement("p");
+                    error.className = "account-quizzes-empty";
+                    error.textContent = "Impossible de charger vos quiz.";
+                    list.appendChild(error);
+                });
+        }
 
         // Ferme tous les panneaux de formulaire.
         var panelButtons = document.querySelectorAll(".account-action");
