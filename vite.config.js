@@ -17,7 +17,8 @@ export default defineConfig({
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
         connexion: fileURLToPath(new URL('./connexion.html', import.meta.url)),
-        inscription: fileURLToPath(new URL('./inscription.html', import.meta.url))
+        inscription: fileURLToPath(new URL('./inscription.html', import.meta.url)),
+        compte: fileURLToPath(new URL('./compte.html', import.meta.url))
       }
     }
   }
