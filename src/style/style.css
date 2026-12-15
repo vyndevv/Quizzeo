@@ -161,126 +161,387 @@ body {
 }
 
 /* --- PAGE COMPTE --- */
-.account {
-    display: flex;
-    justify-content: center;
-    padding: 64px 20px 96px;
+.auth.account {
+    padding: 48px 5% 64px;
 }
 
-.account-card {
-    width: min(560px, 100%);
-    padding: 40px 36px;
-    border-radius: 22px;
-    background: rgba(17, 19, 26, 0.82);
-    border: 1px solid rgba(232, 160, 70, 0.25);
-    text-align: center;
-    backdrop-filter: blur(14px);
+/* Spécificité relevée : ces règles sont écrites avant .auth-card / .auth-img. */
+.auth-card.account-card {
+    position: relative;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 420px);
+    gap: 8px 48px;
+    max-width: 1140px;
+    padding: 42px 48px 42px 38px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(16, 20, 34, 0.3) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 32px 72px rgba(6, 8, 16, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+}
+
+/* Reflet clair en haut à gauche, pour l'effet verre. */
+.auth-card.account-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%);
+    pointer-events: none;
+}
+
+/* Halo orange derrière l'illustration du compte. */
+.auth-visual.account-visual::before {
+    inset: 4% 0;
+    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.32) 0%, rgba(232, 160, 70, 0) 76%);
+}
+
+.auth-img.account-img {
+    max-width: 600px;
+    filter: drop-shadow(0 22px 34px rgba(4, 7, 16, 0.5));
+}
+
+.account-body {
+    padding: 6px 0;
+}
+
+.account-eyebrow {
+    margin: 0 0 14px;
+    color: var(--accent-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.account-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
 .account-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 18px;
-    border-radius: 50%;
-    background: rgba(232, 160, 70, 0.16);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(232, 160, 70, 0.28) 0%, rgba(232, 160, 70, 0.1) 100%);
     border: 1px solid rgba(232, 160, 70, 0.45);
-    color: #f4c27a;
-    font-family: "Plus Jakarta Sans", sans-serif;
+    color: var(--accent-hover);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.account-head-text {
+    min-width: 0;
+}
+
+.account-head .auth-title {
     font-size: 26px;
-    font-weight: 700;
 }
 
-.account-title {
-    margin: 0 0 6px;
-    color: var(--text-color);
-    font-family: "Montserrat", sans-serif;
-    font-size: clamp(24px, 4vw, 32px);
-    font-weight: 700;
-}
-
-.account-subtitle {
-    margin: 0 0 26px;
-    color: rgba(250, 249, 246, 0.72);
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 15px;
+.account-head .auth-text {
+    margin-top: 4px;
 }
 
 .account-details {
     display: grid;
-    gap: 10px;
-    margin: 0 0 24px;
-    text-align: left;
+    gap: 8px;
+    margin: 24px 0 0;
 }
 
-.account-details > div {
+.account-row {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 16px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
     border-radius: 12px;
-    background: rgba(250, 249, 246, 0.04);
-    border: 1px solid rgba(250, 249, 246, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(10, 13, 24, 0.4);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.account-details dt {
-    color: rgba(250, 249, 246, 0.6);
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
+.account-row:hover {
+    border-color: rgba(232, 160, 70, 0.35);
+    background: rgba(10, 13, 24, 0.55);
 }
 
-.account-details dd {
+.account-row-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(232, 160, 70, 0.12);
+    color: var(--accent-color);
+}
+
+.account-row-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-row-text {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.account-row-text dt {
+    color: rgba(250, 249, 246, 0.45);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.account-row-text dd {
     margin: 0;
     color: var(--text-color);
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 14px;
     font-weight: 600;
-    text-align: right;
     overflow-wrap: anywhere;
 }
 
-.account-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-}
-
-.account-btn {
+.account-role {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 12px 22px;
+    padding: 2px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(232, 160, 70, 0.45);
+    border: 1px solid rgba(232, 160, 70, 0.4);
     background: rgba(232, 160, 70, 0.14);
+    color: var(--accent-hover);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.account-logout {
+    margin-top: 22px;
+}
+
+.account-alt {
+    margin-top: 16px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.account-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.account-action {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 13, 24, 0.4);
     color: var(--text-color);
-    font-family: "Plus Jakarta Sans", sans-serif;
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.account-action:hover {
+    border-color: rgba(232, 160, 70, 0.45);
+    background: rgba(232, 160, 70, 0.08);
+    transform: translateY(-1px);
+}
+
+.account-action.is-active {
+    border-color: rgba(232, 160, 70, 0.6);
+    background: rgba(232, 160, 70, 0.16);
+    color: var(--accent-hover);
+}
+
+.account-action:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+.account-action-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(232, 160, 70, 0.14);
+    color: var(--accent-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.account-action.is-active .account-action-icon {
+    background: var(--accent-color);
+    color: rgb(18, 22, 38);
+}
+
+.account-action-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-form.account-form {
+    margin-top: 12px;
+    padding: 16px 16px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(232, 160, 70, 0.22);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(10, 13, 24, 0.42) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    animation: account-panel-in 0.22s ease;
+}
+
+.account-form[hidden] {
+    display: none;
+}
+
+@keyframes account-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.account-form-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.account-form-title {
+    margin: 0;
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
     font-size: 14px;
     font-weight: 700;
-    text-decoration: none;
+    letter-spacing: -0.01em;
+}
+
+.account-form-sub {
+    margin: 3px 0 0;
+    color: rgba(250, 249, 246, 0.48);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.account-form-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(250, 249, 246, 0.6);
     cursor: pointer;
-    transition: background-color 0.22s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.account-btn:hover {
-    background: rgba(232, 160, 70, 0.24);
+.account-form-close:hover {
+    border-color: rgba(232, 160, 70, 0.5);
+    background: rgba(232, 160, 70, 0.12);
+    color: var(--accent-hover);
 }
 
-.account-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.account-form-close:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
 }
 
-.account-btn-secondary {
+.account-form-close svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.account-form .auth-field + .auth-field {
+    margin-top: 12px;
+}
+
+.account-form-foot {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.account-form-cancel {
+    flex: none;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     background: transparent;
-    border-color: rgba(250, 249, 246, 0.2);
+    color: rgba(250, 249, 246, 0.7);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.account-btn-secondary:hover {
-    background: rgba(250, 249, 246, 0.08);
+.account-form-cancel:hover {
+    border-color: rgba(232, 160, 70, 0.5);
+    background: rgba(232, 160, 70, 0.08);
+    color: var(--accent-hover);
+}
+
+.account-form-cancel:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+.auth-submit.account-form-submit {
+    flex: 1;
+    width: auto;
+    margin-top: 0;
+    padding: 11px 16px;
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-form.account-form {
+        animation: none;
+    }
 }
 
 /* --- HERO --- */
@@ -1216,11 +1477,16 @@ body {
         padding: 36px 20px 52px;
     }
 
-    .auth-card {
+    .auth-card,
+    .auth-card.account-card {
         grid-template-columns: 1fr;
         gap: 4px;
         max-width: 420px;
         padding: 26px 22px 24px;
+    }
+
+    .auth-img.account-img {
+        max-width: 300px;
     }
 
     .auth-visual {
