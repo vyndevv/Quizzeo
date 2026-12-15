@@ -5,15 +5,15 @@
 }
 
 :root {
-    --text-color: #FAF9F6;
-    --accent-color: rgb(232, 160, 70);
-    --accent-hover: rgb(245, 180, 95);
-    --accent-glow: rgba(232, 160, 70, 0.45);
+    --text-color: #1c2138;
+    --accent-color: rgb(235, 180, 35);
+    --accent-hover: rgb(205, 148, 12);
+    --accent-glow: rgba(250, 205, 80, 0.45);
 }
 
 body {
     /* Couleur de repli : le fond animé (React) vient par-dessus. */
-    background: #0d101c;
+    background: #f7f5f2;
     min-height: 100vh;
     font-family: 'Oswald', sans-serif;
 }
@@ -26,9 +26,9 @@ body {
     height: 76px;
     padding: 0 5%;
     /* Verre : teinte légère, flou fort, reflet sur l'arête haute. */
-    background: linear-gradient(180deg, rgba(29, 34, 57, 0.62) 0%, rgba(13, 17, 28, 0.52) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 12px 36px rgba(6, 8, 16, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+    border-bottom: 1px solid rgba(28, 33, 56, 0.1);
+    box-shadow: 0 12px 36px rgba(28, 33, 56, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     backdrop-filter: blur(22px) saturate(180%);
     position: sticky;
@@ -36,7 +36,7 @@ body {
     z-index: 1000;
 }
 
-/* --- SECTION GAUCHE (LOGO + TITRE) --- */
+/* --- SECTION GAUCHE (LOGO) --- */
 .left-section-nav {
     position: relative;
     isolation: isolate;
@@ -46,34 +46,40 @@ body {
     text-decoration: none;
 }
 
-/* Logo en calque derrière le mot, pleinement visible et débordant à gauche du texte. */
-.nav-img {
+/* Halo derrière le logo : un vrai dégradé violet (30 %), rouge (40 %), jaune (30 %). */
+.left-section-nav::before {
+    content: "";
     position: absolute;
-    left: -15px;
-    top: 50%;
-    height: 80px;
+    inset: 4px -8px;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        rgba(108, 60, 233, 0.8) 0%,
+        rgba(108, 60, 233, 0.8) 20%,
+        rgba(255, 45, 85, 0.45) 40%,
+        rgba(255, 45, 85, 0.45) 60%,
+        rgba(255, 190, 0, 0.8) 80%,
+        rgba(255, 190, 0, 0.8) 100%
+    );
+    filter: blur(20px);
+    opacity: 0.5;
+    z-index: -1;
+    transition: opacity 0.25s ease;
+}
+
+.left-section-nav:hover::before {
+    opacity: 0.7;
+}
+
+/* Logo seul dans la navbar. */
+.nav-img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 70px;
     width: auto;
     max-width: none;
     object-fit: contain;
-    transform: translateY(-50%);
-    pointer-events: none;
-    z-index: -1;
-}
-
-.nav-title {
-    position: relative;
-    z-index: 1;
-    color: var(--text-color);
-    font-family: "Montserrat", "Fjalla One", sans-serif;
-    font-weight: 800;
-    font-size: 26px;
-    letter-spacing: -0.01em;
-    text-shadow: 0 1px 10px rgba(10, 12, 24, 0.65);
-    transition: color 0.2s ease;
-}
-
-.left-section-nav:hover .nav-title {
-    color: var(--accent-hover);
 }
 
 /* --- SECTION MILIEU (LIENS) --- */
@@ -88,7 +94,7 @@ body {
     position: relative;
     display: inline-block;
     text-decoration: none;
-    color: rgba(250, 249, 246, 0.62);
+    color: rgba(28, 33, 56, 0.72);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 15px;
     font-weight: 600;
@@ -149,7 +155,7 @@ body {
 }
 
 .quizzeo-nav .btn-login:hover {
-    background: rgba(232, 160, 70, 0.18);
+    background: rgba(250, 205, 80, 0.18);
     color: var(--text-color);
 }
 
@@ -173,9 +179,9 @@ body {
     gap: 8px 48px;
     max-width: 1140px;
     padding: 42px 48px 42px 38px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(16, 20, 34, 0.3) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 32px 72px rgba(6, 8, 16, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.68) 38%, rgba(255, 255, 255, 0.75) 100%);
+    border: 1px solid rgba(28, 33, 56, 0.12);
+    box-shadow: 0 32px 72px rgba(28, 33, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(28, 33, 56, 0.04);
     -webkit-backdrop-filter: blur(30px) saturate(170%);
     backdrop-filter: blur(30px) saturate(170%);
 }
@@ -189,15 +195,15 @@ body {
     pointer-events: none;
 }
 
-/* Halo orange derrière l'illustration du compte. */
+/* Halo jaune derrière l'illustration du compte. */
 .auth-visual.account-visual::before {
     inset: 4% 0;
-    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.32) 0%, rgba(232, 160, 70, 0) 76%);
+    background: radial-gradient(closest-side, rgba(250, 205, 80, 0.45) 0%, rgba(250, 205, 80, 0) 76%);
 }
 
 .auth-img.account-img {
     max-width: 600px;
-    filter: drop-shadow(0 22px 34px rgba(4, 7, 16, 0.5));
+    filter: drop-shadow(0 22px 34px rgba(28, 33, 56, 0.22));
 }
 
 .account-body {
@@ -227,14 +233,14 @@ body {
     width: 54px;
     height: 54px;
     border-radius: 14px;
-    background: linear-gradient(180deg, rgba(232, 160, 70, 0.28) 0%, rgba(232, 160, 70, 0.1) 100%);
-    border: 1px solid rgba(232, 160, 70, 0.45);
+    background: linear-gradient(180deg, rgba(250, 205, 80, 0.28) 0%, rgba(250, 205, 80, 0.1) 100%);
+    border: 1px solid rgba(250, 205, 80, 0.45);
     color: var(--accent-hover);
     font-family: "Montserrat", "Fjalla One", sans-serif;
     font-size: 19px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .account-head-text {
@@ -261,14 +267,14 @@ body {
     gap: 12px;
     padding: 10px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(10, 13, 24, 0.4);
+    border: 1px solid rgba(28, 33, 56, 0.1);
+    background: rgba(255, 255, 255, 0.72);
     transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .account-row:hover {
-    border-color: rgba(232, 160, 70, 0.35);
-    background: rgba(10, 13, 24, 0.55);
+    border-color: rgba(250, 205, 80, 0.5);
+    background: rgba(255, 255, 255, 0.95);
 }
 
 .account-row-icon {
@@ -278,7 +284,7 @@ body {
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background: rgba(232, 160, 70, 0.12);
+    background: rgba(250, 205, 80, 0.12);
     color: var(--accent-color);
 }
 
@@ -301,7 +307,7 @@ body {
 }
 
 .account-row-text dt {
-    color: rgba(250, 249, 246, 0.45);
+    color: rgba(28, 33, 56, 0.58);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 10.5px;
     font-weight: 600;
@@ -323,8 +329,8 @@ body {
     align-items: center;
     padding: 2px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(232, 160, 70, 0.4);
-    background: rgba(232, 160, 70, 0.14);
+    border: 1px solid rgba(250, 205, 80, 0.4);
+    background: rgba(250, 205, 80, 0.14);
     color: var(--accent-hover);
     font-size: 12px;
     font-weight: 700;
@@ -355,8 +361,8 @@ body {
     min-width: 0;
     padding: 9px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(10, 13, 24, 0.4);
+    border: 1px solid rgba(28, 33, 56, 0.12);
+    background: rgba(255, 255, 255, 0.72);
     color: var(--text-color);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12.5px;
@@ -367,14 +373,14 @@ body {
 }
 
 .account-action:hover {
-    border-color: rgba(232, 160, 70, 0.45);
-    background: rgba(232, 160, 70, 0.08);
+    border-color: rgba(250, 205, 80, 0.45);
+    background: rgba(250, 205, 80, 0.08);
     transform: translateY(-1px);
 }
 
 .account-action.is-active {
-    border-color: rgba(232, 160, 70, 0.6);
-    background: rgba(232, 160, 70, 0.16);
+    border-color: rgba(250, 205, 80, 0.6);
+    background: rgba(250, 205, 80, 0.16);
     color: var(--accent-hover);
 }
 
@@ -390,7 +396,7 @@ body {
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    background: rgba(232, 160, 70, 0.14);
+    background: rgba(250, 205, 80, 0.14);
     color: var(--accent-color);
     transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -414,9 +420,9 @@ body {
     margin-top: 12px;
     padding: 16px 16px 16px;
     border-radius: 14px;
-    border: 1px solid rgba(232, 160, 70, 0.22);
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(10, 13, 24, 0.42) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(250, 205, 80, 0.22);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.68) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     animation: account-panel-in 0.22s ease;
 }
 
@@ -454,7 +460,7 @@ body {
 
 .account-form-sub {
     margin: 3px 0 0;
-    color: rgba(250, 249, 246, 0.48);
+    color: rgba(28, 33, 56, 0.62);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 11.5px;
     line-height: 1.4;
@@ -468,16 +474,16 @@ body {
     height: 26px;
     padding: 0;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    color: rgba(250, 249, 246, 0.6);
+    border: 1px solid rgba(28, 33, 56, 0.12);
+    background: rgba(255, 255, 255, 0.65);
+    color: rgba(28, 33, 56, 0.72);
     cursor: pointer;
     transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .account-form-close:hover {
-    border-color: rgba(232, 160, 70, 0.5);
-    background: rgba(232, 160, 70, 0.12);
+    border-color: rgba(250, 205, 80, 0.5);
+    background: rgba(250, 205, 80, 0.12);
     color: var(--accent-hover);
 }
 
@@ -509,9 +515,9 @@ body {
     flex: none;
     padding: 11px 16px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(28, 33, 56, 0.16);
     background: transparent;
-    color: rgba(250, 249, 246, 0.7);
+    color: rgba(28, 33, 56, 0.8);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 13px;
     font-weight: 600;
@@ -520,8 +526,8 @@ body {
 }
 
 .account-form-cancel:hover {
-    border-color: rgba(232, 160, 70, 0.5);
-    background: rgba(232, 160, 70, 0.08);
+    border-color: rgba(250, 205, 80, 0.5);
+    background: rgba(250, 205, 80, 0.08);
     color: var(--accent-hover);
 }
 
@@ -589,7 +595,7 @@ body {
 .hero-text {
     margin: 18px 0 28px;
     max-width: 52ch;
-    color: rgba(250, 249, 246, 0.74);
+    color: rgba(28, 33, 56, 0.78);
     font-family: "Montserrat", "Fjalla One", sans-serif;
     font-size: 17px;
     font-weight: 300;
@@ -627,30 +633,30 @@ body {
 .hero-btn-primary {
     background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent-color) 100%);
     color: rgb(18, 22, 38);
-    box-shadow: 0 10px 26px rgba(232, 160, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 26px rgba(250, 205, 80, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .hero-btn-primary:hover {
-    box-shadow: 0 14px 32px rgba(232, 160, 70, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 14px 32px rgba(250, 205, 80, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     transform: translateY(-1px);
 }
 
 .hero-btn-primary:active {
     transform: translateY(0);
-    box-shadow: 0 6px 18px rgba(232, 160, 70, 0.3);
+    box-shadow: 0 6px 18px rgba(250, 205, 80, 0.3);
 }
 
 .hero-btn-secondary {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(28, 33, 56, 0.16);
+    background: rgba(255, 255, 255, 0.7);
     color: var(--text-color);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
 }
 
 .hero-btn-secondary:hover {
-    border-color: rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(28, 33, 56, 0.3);
+    background: rgba(255, 255, 255, 0.95);
     transform: translateY(-1px);
 }
 
@@ -666,7 +672,7 @@ body {
     position: absolute;
     inset: 8% 4%;
     z-index: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(232, 160, 70, 0.22), transparent 68%);
+    background: radial-gradient(circle at 50% 45%, rgba(250, 205, 80, 0.36), transparent 68%);
     filter: blur(24px);
     pointer-events: none;
 }
@@ -677,13 +683,13 @@ body {
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 28px 44px rgba(8, 10, 20, 0.45));
+    filter: drop-shadow(0 28px 44px rgba(28, 33, 56, 0.18));
 }
 
 /* --- SECTION « COMMENT ÇA MARCHE » --- */
 .steps {
     padding: 76px 5% 92px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(28, 33, 56, 0.08);
     scroll-margin-top: 76px;
 }
 
@@ -751,9 +757,9 @@ body {
     width: 1px;
     background: linear-gradient(
         180deg,
-        rgba(232, 160, 70, 0.5) 0%,
-        rgba(255, 255, 255, 0.14) 65%,
-        rgba(255, 255, 255, 0.06) 100%
+        rgba(250, 205, 80, 0.5) 0%,
+        rgba(28, 33, 56, 0.16) 65%,
+        rgba(28, 33, 56, 0.06) 100%
     );
     pointer-events: none;
 }
@@ -775,7 +781,7 @@ body {
 .step-num {
     text-align: center;
     color: transparent;
-    -webkit-text-stroke: 1px rgba(232, 160, 70, 0.8);
+    -webkit-text-stroke: 1px rgba(217, 38, 62, 0.9);
     font-family: "Playfair Display", "Montserrat", serif;
     font-style: italic;
     font-weight: 600;
@@ -786,7 +792,7 @@ body {
 
 @supports not (-webkit-text-stroke: 1px black) {
     .step-num {
-        color: rgba(232, 160, 70, 0.55);
+        color: rgba(217, 38, 62, 0.8);
     }
 }
 
@@ -802,7 +808,7 @@ body {
 .step-text {
     margin-top: 8px;
     max-width: 56ch;
-    color: rgba(250, 249, 246, 0.6);
+    color: rgba(28, 33, 56, 0.72);
     font-family: "Montserrat", "Fjalla One", sans-serif;
     font-size: 15px;
     font-weight: 300;
@@ -811,8 +817,8 @@ body {
 }
 
 .step:hover .step-num {
-    color: var(--accent-color);
-    -webkit-text-stroke-color: var(--accent-color);
+    color: #d9263e;
+    -webkit-text-stroke-color: #d9263e;
 }
 
 .step:hover .step-title {
@@ -820,7 +826,7 @@ body {
 }
 
 .step:hover .step-text {
-    color: rgba(250, 249, 246, 0.74);
+    color: rgba(28, 33, 56, 0.78);
 }
 
 /* --- CLASSEMENT D'EXEMPLE (colonne de droite) --- */
@@ -844,7 +850,7 @@ body {
     inset: -14% -16%;
     z-index: -1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.55), rgba(232, 160, 70, 0.34) 50%, transparent 100%);
+    background: radial-gradient(closest-side, rgba(250, 205, 80, 0.68), rgba(250, 205, 80, 0.42) 50%, transparent 100%);
     filter: blur(22px);
     pointer-events: none;
 }
@@ -884,7 +890,7 @@ body {
 .board-rank {
     position: absolute;
     left: 0.75em;
-    color: rgba(250, 249, 246, 0.42);
+    color: rgba(28, 33, 56, 0.6);
     font-family: "Playfair Display", "Montserrat", serif;
     font-style: italic;
     font-weight: 600;
@@ -907,8 +913,8 @@ body {
 
 /* --- PIED DE PAGE --- */
 .site-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: rgba(10, 12, 22, 0.4);
+    border-top: 1px solid rgba(28, 33, 56, 0.08);
+    background: rgba(255, 255, 255, 0.55);
 }
 
 .footer-inner {
@@ -935,21 +941,10 @@ body {
     margin-left: -8px;
 }
 
-.footer-name {
-    font-family: "Montserrat", "Fjalla One", sans-serif;
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-}
-
-.footer-logo:hover .footer-name {
-    color: var(--accent-hover);
-}
-
 .footer-text {
     margin-top: 8px;
     max-width: 36ch;
-    color: rgba(250, 249, 246, 0.5);
+    color: rgba(28, 33, 56, 0.65);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 13.5px;
     line-height: 1.55;
@@ -963,7 +958,7 @@ body {
 }
 
 .footer-nav a {
-    color: rgba(250, 249, 246, 0.7);
+    color: rgba(28, 33, 56, 0.8);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 13.5px;
     font-weight: 600;
@@ -983,8 +978,8 @@ body {
     max-width: 1240px;
     margin: 0 auto;
     padding: 18px 5% 30px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    color: rgba(250, 249, 246, 0.35);
+    border-top: 1px solid rgba(28, 33, 56, 0.07);
+    color: rgba(28, 33, 56, 0.55);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12px;
     font-weight: 500;
@@ -1010,9 +1005,9 @@ body {
     max-width: 950px;
     padding: 30px 34px 30px 26px;
     border-radius: 18px;
-    background: linear-gradient(180deg, rgba(31, 37, 64, 0.62) 0%, rgba(16, 20, 34, 0.55) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 26px 60px rgba(6, 8, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border: 1px solid rgba(28, 33, 56, 0.12);
+    box-shadow: 0 26px 60px rgba(28, 33, 56, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
 }
@@ -1024,13 +1019,13 @@ body {
     min-width: 0;
 }
 
-/* Halo orange diffus derrière l'illustration. */
+/* Halo jaune diffus derrière l'illustration. */
 .auth-visual::before {
     content: "";
     position: absolute;
     inset: 6% 2%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.26) 0%, rgba(232, 160, 70, 0) 78%);
+    background: radial-gradient(closest-side, rgba(250, 205, 80, 0.42) 0%, rgba(250, 205, 80, 0) 78%);
     filter: blur(26px);
     pointer-events: none;
 }
@@ -1058,7 +1053,7 @@ body {
 
 .auth-text {
     margin-top: 10px;
-    color: rgba(250, 249, 246, 0.6);
+    color: rgba(28, 33, 56, 0.72);
     font-family: "Montserrat", "Fjalla One", sans-serif;
     font-size: 14px;
     line-height: 1.55;
@@ -1075,7 +1070,7 @@ body {
 .auth-field label {
     display: block;
     margin-bottom: 7px;
-    color: rgba(250, 249, 246, 0.62);
+    color: rgba(28, 33, 56, 0.72);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12px;
     font-weight: 600;
@@ -1086,15 +1081,15 @@ body {
     display: flex;
     align-items: center;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(10, 13, 24, 0.55);
+    border: 1px solid rgba(28, 33, 56, 0.14);
+    background: rgba(255, 255, 255, 0.9);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .auth-input:focus-within {
-    border-color: rgba(232, 160, 70, 0.7);
-    background: rgba(10, 13, 24, 0.75);
-    box-shadow: 0 0 0 3px rgba(232, 160, 70, 0.16);
+    border-color: rgba(250, 205, 80, 0.7);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(250, 205, 80, 0.16);
 }
 
 .auth-icon {
@@ -1103,7 +1098,7 @@ body {
     width: 17px;
     height: 17px;
     fill: none;
-    stroke: rgba(250, 249, 246, 0.36);
+    stroke: rgba(28, 33, 56, 0.5);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -1112,7 +1107,7 @@ body {
 }
 
 .auth-input:focus-within .auth-icon {
-    stroke: rgba(232, 160, 70, 0.9);
+    stroke: rgba(250, 205, 80, 0.9);
 }
 
 .auth-input input {
@@ -1130,7 +1125,7 @@ body {
 }
 
 .auth-input input::placeholder {
-    color: rgba(250, 249, 246, 0.3);
+    color: rgba(28, 33, 56, 0.45);
 }
 
 .auth-select select {
@@ -1151,7 +1146,7 @@ body {
 }
 
 .auth-select select option {
-    background: #141826;
+    background: #ffffff;
     color: var(--text-color);
 }
 
@@ -1161,7 +1156,7 @@ body {
     width: 16px;
     height: 16px;
     fill: none;
-    stroke: rgba(250, 249, 246, 0.36);
+    stroke: rgba(28, 33, 56, 0.5);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -1170,7 +1165,7 @@ body {
 }
 
 .auth-select:focus-within .auth-chevron {
-    stroke: rgba(232, 160, 70, 0.9);
+    stroke: rgba(250, 205, 80, 0.9);
 }
 
 .auth-eye {
@@ -1184,7 +1179,7 @@ body {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: rgba(250, 249, 246, 0.4);
+    color: rgba(28, 33, 56, 0.55);
     cursor: pointer;
     transition: color 0.2s ease, background-color 0.2s ease;
 }
@@ -1201,7 +1196,7 @@ body {
 
 .auth-eye:hover {
     color: var(--text-color);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(28, 33, 56, 0.06);
 }
 
 .auth-eye:focus-visible {
@@ -1222,7 +1217,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: rgba(250, 249, 246, 0.62);
+    color: rgba(28, 33, 56, 0.72);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12.5px;
     font-weight: 500;
@@ -1238,9 +1233,9 @@ body {
     width: 16px;
     height: 16px;
     margin: 0;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(28, 33, 56, 0.24);
     border-radius: 4px;
-    background: rgba(10, 13, 24, 0.55);
+    background: rgba(255, 255, 255, 0.9);
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -1299,11 +1294,11 @@ body {
 }
 
 .auth-feedback.is-success {
-    color: #7ddc9a;
+    color: #1a8f4a;
 }
 
 .auth-feedback.is-error {
-    color: #ff8f8f;
+    color: #c8233b;
 }
 
 .auth-submit {
@@ -1318,18 +1313,18 @@ body {
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 10px 26px rgba(232, 160, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 26px rgba(250, 205, 80, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .auth-submit:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 32px rgba(232, 160, 70, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 14px 32px rgba(250, 205, 80, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .auth-submit:active {
     transform: translateY(0);
-    box-shadow: 0 6px 18px rgba(232, 160, 70, 0.3);
+    box-shadow: 0 6px 18px rgba(250, 205, 80, 0.3);
 }
 
 .auth-submit:focus-visible {
@@ -1346,8 +1341,8 @@ body {
 .auth-alt {
     margin-top: 22px;
     padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    color: rgba(250, 249, 246, 0.5);
+    border-top: 1px solid rgba(28, 33, 56, 0.08);
+    color: rgba(28, 33, 56, 0.65);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 13px;
     text-align: center;
@@ -1356,7 +1351,7 @@ body {
 .auth-note {
     max-width: 420px;
     margin: 0;
-    color: rgba(250, 249, 246, 0.32);
+    color: rgba(28, 33, 56, 0.52);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12px;
     line-height: 1.5;
@@ -1409,12 +1404,7 @@ body {
     }
 
     .nav-img {
-        height: 64px;
-        left: -10px;
-    }
-
-    .nav-title {
-        font-size: 20px;
+        height: 56px;
     }
 
     .mid-section-nav ul {

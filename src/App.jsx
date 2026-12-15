@@ -19,18 +19,18 @@ export default function App() {
       className="btn-login btn-account"
       aria-label={connecte ? 'Mon compte' : 'Se connecter'}
       title={connecte ? 'Mon compte' : 'Se connecter'}
-      color="#ffcf8a"
-      trailColor="#e8a046"
+      color="#f2c230"
+      trailColor="#e0a51c"
       duration={5}
       trailLength={0.3}
       thickness={1}
       radius={999}
-      glow={0.8}
+      glow={0.6}
       hover="lap"
-      theme="dark"
-      backgroundColor="rgba(232, 160, 70, 0.10)"
-      textColor="#FAF9F6"
-      borderColor="rgba(232, 160, 70, 0.45)"
+      theme="light"
+      backgroundColor="rgba(255, 255, 255, 0.75)"
+      textColor="#1c2138"
+      borderColor="rgba(235, 180, 35, 0.5)"
     >
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="8" r="3.5" />

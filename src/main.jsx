@@ -4,7 +4,7 @@ import App from './App.jsx';
 import Background from './components/Background/Background.jsx';
 import './style/style.css';
 
-// Fond du site : son propre point de montage, plein écran, derrière la page.
+// Fond du site.
 createRoot(document.getElementById('background')).render(
   <StrictMode>
     <Background />
@@ -12,7 +12,6 @@ createRoot(document.getElementById('background')).render(
 );
 
 // Navbar : bouton lumineux et autres effets.
-// Certaines pages (connexion) n'ont pas de bouton dans la nav : on monte alors rien.
 const navRoot = document.getElementById('root');
 if (navRoot) {
   createRoot(navRoot).render(
