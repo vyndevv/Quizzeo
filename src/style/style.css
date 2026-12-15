@@ -1,0 +1,1057 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --text-color: #FAF9F6;
+    --accent-color: rgb(232, 160, 70);
+    --accent-hover: rgb(245, 180, 95);
+    --accent-glow: rgba(232, 160, 70, 0.45);
+}
+
+body {
+    /* Couleur de repli : le fond animé (React) vient par-dessus. */
+    background: #0d101c;
+    min-height: 100vh;
+    font-family: 'Oswald', sans-serif;
+}
+
+/* --- NAVBAR PRINCIPALE --- */
+.quizzeo-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 76px;
+    padding: 0 5%;
+    /* Verre : teinte légère, flou fort, reflet sur l'arête haute. */
+    background: linear-gradient(180deg, rgba(29, 34, 57, 0.62) 0%, rgba(13, 17, 28, 0.52) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 36px rgba(6, 8, 16, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* --- SECTION GAUCHE (LOGO + TITRE) --- */
+.left-section-nav {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    text-decoration: none;
+}
+
+/* Logo en calque derrière le mot, pleinement visible et débordant à gauche du texte. */
+.nav-img {
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    height: 80px;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.nav-title {
+    position: relative;
+    z-index: 1;
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 10px rgba(10, 12, 24, 0.65);
+    transition: color 0.2s ease;
+}
+
+.left-section-nav:hover .nav-title {
+    color: var(--accent-hover);
+}
+
+/* --- SECTION MILIEU (LIENS) --- */
+.mid-section-nav ul {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 34px;
+}
+
+.mid-section-nav a {
+    position: relative;
+    display: inline-block;
+    text-decoration: none;
+    color: rgba(250, 249, 246, 0.62);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 6px 0;
+    transition: color 0.2s ease;
+}
+
+.mid-section-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 1px;
+    background-color: var(--accent-color);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mid-section-nav a:hover {
+    color: var(--text-color);
+}
+
+.mid-section-nav a:hover::after {
+    transform: scaleX(1);
+}
+
+.mid-section-nav a.active {
+    color: var(--text-color);
+}
+
+.mid-section-nav a.active::after {
+    transform: scaleX(1);
+}
+
+/* --- SECTION DROITE (BOUTON) --- */
+.right-section-nav {
+    display: flex;
+    align-items: center;
+}
+
+/* Le composant StarBorder gère le fond, la bordure et le rayon ; on ne redéfinit
+   ici que la typo et le padding, avec une spécificité supérieure à .star-border. */
+.quizzeo-nav .btn-login {
+    padding: 9px 22px;
+    border: 0;
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    transition: background-color 0.22s ease;
+}
+
+.quizzeo-nav .btn-login:hover {
+    background: rgba(232, 160, 70, 0.18);
+    color: var(--text-color);
+}
+
+/* --- HERO --- */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+    max-width: 1240px;
+    min-height: calc(100vh - 76px);
+    min-height: calc(100svh - 76px);
+    margin: 0 auto;
+    padding: 44px 5%;
+    justify-content: center;
+}
+
+.hero-content {
+    max-width: 620px;
+    justify-self: end;
+}
+
+.hero-title {
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+/* Chaque ligne du titre occupe sa propre ligne, pour rester sur 2 lignes. */
+.hero-line {
+    display: block;
+}
+
+.hero-title-accent {
+    color: var(--accent-color);
+    font-family: "Playfair Display", "Montserrat", serif;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding-right: 0.04em;
+}
+
+.hero-text {
+    margin: 18px 0 28px;
+    max-width: 52ch;
+    color: rgba(250, 249, 246, 0.74);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    letter-spacing: -0.005em;
+    line-height: 1.65;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: background-color 0.22s ease, border-color 0.22s ease,
+        box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.hero-btn:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+.hero-btn-primary {
+    background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+    color: rgb(18, 22, 38);
+    box-shadow: 0 10px 26px rgba(232, 160, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.hero-btn-primary:hover {
+    box-shadow: 0 14px 32px rgba(232, 160, 70, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+.hero-btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 18px rgba(232, 160, 70, 0.3);
+}
+
+.hero-btn-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-color);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.hero-btn-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.09);
+    transform: translateY(-1px);
+}
+
+.hero-visual {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+}
+
+/* Halo chaud derrière l'illustration. */
+.hero-visual::before {
+    content: '';
+    position: absolute;
+    inset: 8% 4%;
+    z-index: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(232, 160, 70, 0.22), transparent 68%);
+    filter: blur(24px);
+    pointer-events: none;
+}
+
+.hero-img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 28px 44px rgba(8, 10, 20, 0.45));
+}
+
+/* --- SECTION « COMMENT ÇA MARCHE » --- */
+.steps {
+    padding: 76px 5% 92px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    scroll-margin-top: 76px;
+}
+
+.steps-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    align-items: start;
+    gap: 68px;
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.steps-main {
+    min-width: 0;
+}
+
+/* En-tête de section : intitulé et titre. */
+.steps-head {
+    margin-bottom: 42px;
+}
+
+.steps-eyebrow {
+    margin-bottom: 14px;
+    color: var(--accent-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.steps-title {
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-weight: 700;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    max-width: 20ch;
+}
+
+.steps-title-accent {
+    color: var(--accent-color);
+    font-family: "Playfair Display", "Montserrat", serif;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Timeline verticale : un rail relie les numéros, en contour. */
+.steps-list {
+    --num-font: clamp(30px, 3vw, 40px);
+    --num-col: 56px;
+    --step-pad-y: 26px;
+    list-style: none;
+}
+
+/* Un segment de rail par étape : d'un numéro jusqu'au suivant. */
+.step::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--num-col) / 2 - 0.5px);
+    top: calc(var(--step-pad-y) + var(--num-font) + 4px);
+    /* Rejoint le haut du numéro suivant, dans la rangée d'après. */
+    bottom: calc(0px - var(--step-pad-y));
+    width: 1px;
+    background: linear-gradient(
+        180deg,
+        rgba(232, 160, 70, 0.5) 0%,
+        rgba(255, 255, 255, 0.14) 65%,
+        rgba(255, 255, 255, 0.06) 100%
+    );
+    pointer-events: none;
+}
+
+/* Rien après le dernier numéro. */
+.step:last-child::before {
+    display: none;
+}
+
+.step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--num-col) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 26px;
+    padding: var(--step-pad-y) 0;
+}
+
+.step-num {
+    text-align: center;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232, 160, 70, 0.8);
+    font-family: "Playfair Display", "Montserrat", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: var(--num-font);
+    line-height: 1;
+    transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+}
+
+@supports not (-webkit-text-stroke: 1px black) {
+    .step-num {
+        color: rgba(232, 160, 70, 0.55);
+    }
+}
+
+.step-title {
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.015em;
+    transition: color 0.22s ease, transform 0.22s ease;
+}
+
+.step-text {
+    margin-top: 8px;
+    max-width: 56ch;
+    color: rgba(250, 249, 246, 0.6);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.62;
+    transition: color 0.22s ease;
+}
+
+.step:hover .step-num {
+    color: var(--accent-color);
+    -webkit-text-stroke-color: var(--accent-color);
+}
+
+.step:hover .step-title {
+    transform: translateX(2px);
+}
+
+.step:hover .step-text {
+    color: rgba(250, 249, 246, 0.74);
+}
+
+/* --- CLASSEMENT D'EXEMPLE (colonne de droite) --- */
+.board {
+    position: sticky;
+    top: 104px;
+    margin-top: 22px;
+}
+
+/* --- ILLUSTRATION DU CLASSEMENT --- */
+.board-stage {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+}
+
+/* Halo chaud dessiné à la main derrière le panneau. */
+.board-stage::before {
+    content: '';
+    position: absolute;
+    inset: -14% -16%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.55), rgba(232, 160, 70, 0.34) 50%, transparent 100%);
+    filter: blur(22px);
+    pointer-events: none;
+}
+
+.board-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.board-rows {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    pointer-events: none;
+}
+
+/* Chaque ligne se pose sur la plaque dessinée dans l'image. */
+.board-row {
+    position: absolute;
+    top: var(--row-top);
+    left: 39.5%;
+    right: 14.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5em 2em;
+    border-radius: 999px;
+    transform: translateY(-50%);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: clamp(12px, 4.2cqi, 17px);
+    line-height: 1;
+    text-shadow: 0 1px 3px rgba(8, 10, 20, 0.65);
+}
+
+/* Le rang reste à gauche, le prénom est centré dans la plaque. */
+.board-rank {
+    position: absolute;
+    left: 0.75em;
+    color: rgba(250, 249, 246, 0.42);
+    font-family: "Playfair Display", "Montserrat", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.12em;
+}
+
+.board-row--first .board-rank {
+    color: var(--accent-color);
+}
+
+.board-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-color);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- PIED DE PAGE --- */
+.site-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(10, 12, 22, 0.4);
+}
+
+.footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 28px 48px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 44px 5% 32px;
+}
+
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.footer-img {
+    width: auto;
+    height: 52px;
+    margin-left: -8px;
+}
+
+.footer-name {
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.footer-logo:hover .footer-name {
+    color: var(--accent-hover);
+}
+
+.footer-text {
+    margin-top: 8px;
+    max-width: 36ch;
+    color: rgba(250, 249, 246, 0.5);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.footer-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    list-style: none;
+}
+
+.footer-nav a {
+    color: rgba(250, 249, 246, 0.7);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-nav a:hover {
+    color: var(--accent-hover);
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 5% 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: rgba(250, 249, 246, 0.35);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* --- PAGE DE CONNEXION --- */
+.auth {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 14px;
+    min-height: calc(100vh - 76px);
+    min-height: calc(100svh - 76px);
+    padding: 56px 5% 72px;
+}
+
+.auth-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 386px);
+    align-items: center;
+    gap: 8px 34px;
+    width: 100%;
+    max-width: 950px;
+    padding: 30px 34px 30px 26px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(31, 37, 64, 0.62) 0%, rgba(16, 20, 34, 0.55) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 26px 60px rgba(6, 8, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+}
+
+.auth-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+}
+
+/* Halo orange diffus derrière l'illustration. */
+.auth-visual::before {
+    content: "";
+    position: absolute;
+    inset: 6% 2%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(232, 160, 70, 0.26) 0%, rgba(232, 160, 70, 0) 78%);
+    filter: blur(26px);
+    pointer-events: none;
+}
+
+.auth-img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 520px;
+}
+
+.auth-body {
+    min-width: 0;
+    padding: 8px 0;
+}
+
+.auth-title {
+    color: var(--text-color);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.auth-text {
+    margin-top: 10px;
+    color: rgba(250, 249, 246, 0.6);
+    font-family: "Montserrat", "Fjalla One", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.auth-form {
+    margin-top: 26px;
+}
+
+.auth-field + .auth-field {
+    margin-top: 16px;
+}
+
+.auth-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: rgba(250, 249, 246, 0.62);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.auth-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 13, 24, 0.55);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-input:focus-within {
+    border-color: rgba(232, 160, 70, 0.7);
+    background: rgba(10, 13, 24, 0.75);
+    box-shadow: 0 0 0 3px rgba(232, 160, 70, 0.16);
+}
+
+.auth-icon {
+    position: absolute;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: rgba(250, 249, 246, 0.36);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: stroke 0.2s ease;
+}
+
+.auth-input:focus-within .auth-icon {
+    stroke: rgba(232, 160, 70, 0.9);
+}
+
+.auth-input input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 14px;
+}
+
+.auth-input input:focus {
+    outline: none;
+}
+
+.auth-input input::placeholder {
+    color: rgba(250, 249, 246, 0.3);
+}
+
+.auth-eye {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(250, 249, 246, 0.4);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-eye svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-eye:hover {
+    color: var(--text-color);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.auth-eye:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+.auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(250, 249, 246, 0.62);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.auth-check input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
+    background: rgba(10, 13, 24, 0.55);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.auth-check input::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid rgb(18, 22, 38);
+    border-bottom: 2px solid rgb(18, 22, 38);
+    transform: rotate(-45deg) scale(0.6);
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.auth-check input:checked {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+}
+
+.auth-check input:checked::after {
+    opacity: 1;
+    transform: rotate(-45deg) scale(1) translateY(-1px);
+}
+
+.auth-check input:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+.auth-link {
+    color: var(--accent-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+    color: rgb(18, 22, 38);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(232, 160, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(232, 160, 70, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.auth-submit:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 18px rgba(232, 160, 70, 0.3);
+}
+
+.auth-submit:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 3px;
+}
+
+.auth-alt {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    color: rgba(250, 249, 246, 0.5);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 13px;
+    text-align: center;
+}
+
+.auth-note {
+    max-width: 420px;
+    margin: 0;
+    color: rgba(250, 249, 246, 0.32);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* --- RESPONSIVE (TABLETTE) --- */
+@media (max-width: 1024px) {
+    .hero {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+
+    .hero-content {
+        max-width: 620px;
+        justify-self: center;
+    }
+
+    .hero-actions {
+        justify-content: center;
+    }
+
+    .hero-visual {
+        max-width: 560px;
+    }
+
+    .steps-inner {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+
+    .steps-head {
+        margin-bottom: 34px;
+    }
+
+    .board {
+        position: static;
+        width: 100%;
+        max-width: 440px;
+        justify-self: center;
+    }
+}
+
+/* --- RESPONSIVE (MOBILE) --- */
+@media (max-width: 768px) {
+    .quizzeo-nav {
+        height: 64px;
+        padding: 0 20px;
+    }
+
+    .nav-img {
+        height: 64px;
+        left: -10px;
+    }
+
+    .nav-title {
+        font-size: 20px;
+    }
+
+    .mid-section-nav ul {
+        gap: 22px;
+    }
+
+    .mid-section-nav a {
+        font-size: 13px;
+    }
+
+    .quizzeo-nav .btn-login {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        min-height: 0;
+        padding: 40px 20px 56px;
+        text-align: left;
+    }
+
+    .hero-title {
+        font-size: clamp(26px, 7.2vw, 38px);
+    }
+
+    .hero-text {
+        margin: 18px 0 28px;
+        font-size: 16px;
+    }
+
+    .hero-actions {
+        gap: 10px;
+    }
+
+    .hero-btn {
+        padding: 12px 22px;
+        font-size: 14px;
+    }
+
+    .hero-visual {
+        max-width: 520px;
+    }
+
+    .steps {
+        padding: 56px 20px 64px;
+    }
+
+    .steps-head {
+        margin-bottom: 30px;
+    }
+
+    .board {
+        max-width: 420px;
+    }
+
+    .auth {
+        min-height: 0;
+        padding: 36px 20px 52px;
+    }
+
+    .auth-card {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        max-width: 420px;
+        padding: 26px 22px 24px;
+    }
+
+    .auth-visual {
+        max-width: 330px;
+        margin: 0 auto;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        padding: 34px 20px 24px;
+    }
+
+    .footer-bottom {
+        padding: 16px 20px 26px;
+    }
+
+    .steps-list {
+        --num-font: 24px;
+        --num-col: 34px;
+        --step-pad-y: 16px;
+    }
+
+    .step {
+        gap: 0 16px;
+    }
+
+    .step-title {
+        font-size: 17px;
+    }
+}
