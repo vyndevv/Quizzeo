@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // En développement, les appels /api sont transmis au serveur PHP
+    // lancé avec : php -S 127.0.0.1:8000 -t .
+    proxy: {
+      '/api': 'http://127.0.0.1:8000'
+    }
+  },
   build: {
     rollupOptions: {
       // Trois pages : l'accueil, la connexion et l'inscription.
