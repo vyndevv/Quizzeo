@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Montserrat:wght@300;500;600;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/src/style/rejoindre.css">
+    <link rel="stylesheet" href="/src/style/resultat.css">
+
+    <title>Résultat du quiz — Quizzeo</title>
+
+    <style>
+        html.auth-pending body {
+            visibility: hidden;
+        }
+    </style>
+
+    <script>
+        // Accès réservé aux utilisateurs connectés.
+        document.documentElement.classList.add("auth-pending");
+
+        fetch("/api/me.php", { credentials: "same-origin" })
+            .then(function (res) {
+                if (!res.ok) {
+                    window.location.replace("connexion.html");
+                    return;
+                }
+                document.documentElement.classList.remove("auth-pending");
+            })
+            .catch(function () {
+                window.location.replace("connexion.html");
+            });
+    </script>
+</head>
+
+<body>
+
+    <div id="background"></div>
+
+    <header>
+        <nav class="quizzeo-nav">
+            <a href="/" class="left-section-nav">
+                <img src="/assets/logo/logo.png"
+                     alt="Logo de Quizzeo"
+                     class="nav-img">
+            </a>
+
+            <div class="mid-section-nav">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                </ul>
+            </div>
+
+            <div class="right-section-nav" id="root"></div>
+        </nav>
+    </header>
+
+    <main class="result-page">
+        <section class="result-card" id="result-card">
+            <div class="result-visual">
+                <img src="/assets/img/trophy-podium.png"
+                     alt="Trophée et podium des champions"
+                     class="result-img">
+            </div>
+
+            <div class="result-body">
+                <p class="result-eyebrow">Quiz terminé</p>
+                <h1 class="result-title" id="result-quiz-title">Quiz</h1>
+
+                <div class="result-score" aria-live="polite">
+                    <span class="result-score-value" id="result-score">0</span>
+                    <span class="result-score-total" id="result-score-total">/ 0</span>
+                </div>
+                <p class="result-score-label" id="result-score-label">points</p>
+
+                <p class="result-detail" id="result-detail"></p>
+                <p class="result-message" id="result-message"></p>
+
+                <p class="result-note">
+                    Vous ne pouvez pas rejouer ce quiz.
+                </p>
+
+                <div class="result-actions">
+                    <a href="rejoindre.html" class="result-btn result-btn-primary">
+                        Rejoindre un autre quiz
+                    </a>
+                    <a href="compte.html" class="result-btn result-btn-secondary">
+                        Mon compte
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <img src="/assets/logo/logo.png"
+                         alt="Logo Quizzeo"
+                         class="footer-img">
+                </a>
+
+                <p class="footer-text">
+                    Créez vos quiz, partagez un lien,
+                    suivez les résultats en direct.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Liens du site">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                    <li><a href="connexion.html">Se connecter</a></li>
+                </ul>
+            </nav>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Quizzeo</p>
+            <p>Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = "quizzeo_result";
+            let result = null;
+
+            try {
+                result = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+            } catch (e) {
+                result = null;
+            }
+
+            // Pas de résultat en mémoire : retour à la page pour rejoindre un quiz.
+            if (!result || typeof result.score === "undefined") {
+                window.location.replace("rejoindre.html");
+                return;
+            }
+
+            const score = Number(result.score) || 0;
+            const total = Number(result.total_points) || 0;
+            const bonnes = Number(result.bonnes) || 0;
+            const nbQuestions = Number(result.nb_questions) || 0;
+
+            document.getElementById("result-quiz-title").textContent = result.titre || "Quiz";
+            document.getElementById("result-score").textContent = String(score);
+            document.getElementById("result-score-total").textContent = "/ " + total;
+
+            const label = document.getElementById("result-score-label");
+            label.textContent = total > 1 ? "points" : "point";
+
+            const detail = document.getElementById("result-detail");
+            detail.textContent =
+                bonnes + " / " + nbQuestions + " bonne" +
+                (bonnes > 1 ? "s" : "") + " réponse" +
+                (bonnes > 1 ? "s" : "");
+
+            const message = document.getElementById("result-message");
+            const ratio = total > 0 ? score / total : 0;
+
+            if (ratio === 1) {
+                message.textContent = "Parfait, vous avez tout bon !";
+            } else if (ratio >= 0.7) {
+                message.textContent = "Très bon score, bravo !";
+            } else if (ratio >= 0.4) {
+                message.textContent = "Pas mal, vous y étiez presque.";
+            } else {
+                message.textContent = "Ce n'est pas grave, l'important c'est de participer.";
+            }
+
+            message.classList.toggle("is-perfect", ratio === 1);
+
+            // Le résultat ne sert qu'une fois : on le retire pour la prochaine page.
+            sessionStorage.removeItem(STORAGE_KEY);
+        })();
+    </script>
+
+    <script type="module" src="/src/main.jsx"></script>
+
+</body>
+</html>
