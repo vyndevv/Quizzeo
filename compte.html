@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lilita+One&family=Montserrat:wght@300;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <title>Mon compte — Quizzeo</title>
+</head>
+<body>
+    <!-- Fond animé monté par React, derrière toute la page. -->
+    <div id="background"></div>
+
+    <header>
+        <nav class="quizzeo-nav">
+            <a href="/" class="left-section-nav">
+                <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="nav-img">
+                <h2 class="nav-title">Quizzeo</h2>
+            </a>
+
+            <div class="mid-section-nav">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="account">
+        <section class="account-card">
+            <div class="account-avatar" id="account-avatar" aria-hidden="true"></div>
+            <h1 class="account-title">Bonjour <span id="account-name">…</span></h1>
+            <p class="account-subtitle">Vous êtes connecté à votre compte Quizzeo.</p>
+
+            <dl class="account-details">
+                <div>
+                    <dt>Nom</dt>
+                    <dd id="account-lastname">…</dd>
+                </div>
+                <div>
+                    <dt>Prénom</dt>
+                    <dd id="account-firstname">…</dd>
+                </div>
+                <div>
+                    <dt>Adresse e-mail</dt>
+                    <dd id="account-email">…</dd>
+                </div>
+                <div>
+                    <dt>Rôle</dt>
+                    <dd id="account-role">…</dd>
+                </div>
+            </dl>
+
+            <p class="auth-feedback" id="account-feedback" role="status" aria-live="polite"></p>
+
+            <div class="account-actions">
+                <a href="/" class="account-btn account-btn-secondary">Retour à l'accueil</a>
+                <button type="button" class="account-btn" id="logout-btn">Se déconnecter</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="footer-img">
+                    <span class="footer-name">Quizzeo</span>
+                </a>
+                <p class="footer-text">
+                    Créez vos quiz, partagez un lien, suivez les résultats en direct.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Liens du site">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="/#decouvrir">Comment ça marche</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                    <li><a href="connexion.html">Se connecter</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Quizzeo</p>
+            <p>Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        var ROLES = {
+            ecole: "École",
+            entreprise: "Entreprise",
+            utilisateur: "Utilisateur"
+        };
+
+        var feedback = document.getElementById("account-feedback");
+
+        // Récupère le compte connecté depuis la session PHP.
+        fetch("/api/me.php", { credentials: "same-origin" })
+            .then(function (res) {
+                if (!res.ok) {
+                    window.location.href = "connexion.html";
+                    return null;
+                }
+                return res.json();
+            })
+            .then(function (json) {
+                if (!json || !json.user) return;
+                var user = json.user;
+
+                document.getElementById("account-name").textContent = user.prenom + " " + user.nom;
+                document.getElementById("account-lastname").textContent = user.nom;
+                document.getElementById("account-firstname").textContent = user.prenom;
+                document.getElementById("account-email").textContent = user.email;
+                document.getElementById("account-role").textContent = ROLES[user.role] || user.role;
+                document.getElementById("account-avatar").textContent =
+                    (user.prenom.charAt(0) + user.nom.charAt(0)).toUpperCase();
+            })
+            .catch(function () {
+                feedback.textContent = "Impossible de contacter le serveur.";
+                feedback.classList.add("is-error");
+            });
+
+        // Déconnexion : détruit la session puis revient à la connexion.
+        var logoutBtn = document.getElementById("logout-btn");
+        logoutBtn.addEventListener("click", function () {
+            logoutBtn.disabled = true;
+            fetch("/api/logout.php", { method: "POST", credentials: "same-origin" })
+                .then(function () {
+                    window.location.href = "connexion.html";
+                })
+                .catch(function () {
+                    feedback.textContent = "Impossible de contacter le serveur.";
+                    feedback.classList.add("is-error");
+                    logoutBtn.disabled = false;
+                });
+        });
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
