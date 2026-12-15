@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lilita+One&family=Montserrat:wght@300;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <title>Inscription — Quizzeo</title>
+</head>
+<body>
+    <!-- Fond animé monté par React, derrière toute la page. -->
+    <div id="background"></div>
+
+    <header>
+        <nav class="quizzeo-nav">
+            <a href="/" class="left-section-nav">
+                <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="nav-img">
+                <h2 class="nav-title">Quizzeo</h2>
+            </a>
+
+            <div class="mid-section-nav">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth">
+        <section class="auth-card">
+            <div class="auth-visual">
+                <img
+                    src="/assets/img/auth-inscription.png"
+                    alt="Personnage remplissant un formulaire d'inscription"
+                    class="auth-img"
+                    width="1536"
+                    height="1024"
+                >
+            </div>
+
+            <div class="auth-body">
+                <h1 class="auth-title">Bienvenue.</h1>
+                <p class="auth-text">
+                    Créez votre compte pour lancer vos quiz, inviter des participants et suivre les résultats.
+                </p>
+
+                <form class="auth-form">
+                    <div class="auth-field">
+                        <label for="role">Je m'inscris en tant que</label>
+                        <div class="auth-input auth-select">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 19.5a7 7 0 0 1 14 0" />
+                            </svg>
+                            <select id="role" name="role">
+                                <option value="ecole">École</option>
+                                <option value="entreprise">Entreprise</option>
+                                <option value="utilisateur">Utilisateur</option>
+                            </select>
+                            <svg class="auth-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="lastname">Nom</label>
+                        <div class="auth-input">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 19.5a7 7 0 0 1 14 0" />
+                            </svg>
+                            <input
+                                id="lastname"
+                                name="nom"
+                                type="text"
+                                autocomplete="family-name"
+                                placeholder="Votre nom"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="firstname">Prénom</label>
+                        <div class="auth-input">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 19.5a7 7 0 0 1 14 0" />
+                            </svg>
+                            <input
+                                id="firstname"
+                                name="prenom"
+                                type="text"
+                                autocomplete="given-name"
+                                placeholder="Votre prénom"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="email">Adresse e-mail</label>
+                        <div class="auth-input">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                <path d="M4 7.5l8 5.5 8-5.5" />
+                            </svg>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                placeholder="vous@exemple.fr"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password">Mot de passe</label>
+                        <div class="auth-input">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="10" rx="2.5" />
+                                <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
+                            </svg>
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                autocomplete="new-password"
+                                placeholder="Choisissez un mot de passe"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="auth-eye"
+                                data-target="password"
+                                aria-label="Afficher le mot de passe"
+                                aria-pressed="false"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password-confirm">Confirmer le mot de passe</label>
+                        <div class="auth-input">
+                            <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="10" rx="2.5" />
+                                <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
+                            </svg>
+                            <input
+                                id="password-confirm"
+                                name="password_confirm"
+                                type="password"
+                                autocomplete="new-password"
+                                placeholder="Répétez votre mot de passe"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- UI seule : le bouton ne déclenche aucun envoi pour l'instant. -->
+                    <button type="button" class="auth-submit">Créer mon compte</button>
+                </form>
+
+                <p class="auth-alt">
+                    Déjà un compte ? <a href="connexion.html" class="auth-link">Se connecter</a>
+                </p>
+            </div>
+        </section>
+
+        <p class="auth-note">Vos quiz et vos résultats restent liés à votre compte Quizzeo.</p>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="footer-img">
+                    <span class="footer-name">Quizzeo</span>
+                </a>
+                <p class="footer-text">
+                    Créez vos quiz, partagez un lien, suivez les résultats en direct.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Liens du site">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="/#decouvrir">Comment ça marche</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                    <li><a href="connexion.html">Se connecter</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Quizzeo</p>
+            <p>Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        // Afficher / masquer les mots de passe.
+        document.querySelectorAll(".auth-eye").forEach(function (eye) {
+            var input = document.getElementById(eye.dataset.target);
+            eye.addEventListener("click", function () {
+                var shown = input.type === "text";
+                input.type = shown ? "password" : "text";
+                eye.setAttribute("aria-pressed", String(!shown));
+                eye.setAttribute("aria-label", shown ? "Afficher le mot de passe" : "Masquer le mot de passe");
+            });
+        });
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
