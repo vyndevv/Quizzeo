@@ -153,6 +153,136 @@ body {
     color: var(--text-color);
 }
 
+/* Icône de compte : bouton rond, sans texte. */
+.quizzeo-nav .btn-login.btn-account {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+}
+
+/* --- PAGE COMPTE --- */
+.account {
+    display: flex;
+    justify-content: center;
+    padding: 64px 20px 96px;
+}
+
+.account-card {
+    width: min(560px, 100%);
+    padding: 40px 36px;
+    border-radius: 22px;
+    background: rgba(17, 19, 26, 0.82);
+    border: 1px solid rgba(232, 160, 70, 0.25);
+    text-align: center;
+    backdrop-filter: blur(14px);
+}
+
+.account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: rgba(232, 160, 70, 0.16);
+    border: 1px solid rgba(232, 160, 70, 0.45);
+    color: #f4c27a;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.account-title {
+    margin: 0 0 6px;
+    color: var(--text-color);
+    font-family: "Montserrat", sans-serif;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 700;
+}
+
+.account-subtitle {
+    margin: 0 0 26px;
+    color: rgba(250, 249, 246, 0.72);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 15px;
+}
+
+.account-details {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 24px;
+    text-align: left;
+}
+
+.account-details > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(250, 249, 246, 0.04);
+    border: 1px solid rgba(250, 249, 246, 0.08);
+}
+
+.account-details dt {
+    color: rgba(250, 249, 246, 0.6);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+}
+
+.account-details dd {
+    margin: 0;
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 160, 70, 0.45);
+    background: rgba(232, 160, 70, 0.14);
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.22s ease;
+}
+
+.account-btn:hover {
+    background: rgba(232, 160, 70, 0.24);
+}
+
+.account-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.account-btn-secondary {
+    background: transparent;
+    border-color: rgba(250, 249, 246, 0.2);
+}
+
+.account-btn-secondary:hover {
+    background: rgba(250, 249, 246, 0.08);
+}
+
 /* --- HERO --- */
 .hero {
     display: grid;
