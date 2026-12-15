@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Montserrat:wght@300;500;600;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/src/style/createquizz.css">
+
+    <title>Créer un quiz — Quizzeo</title>
+</head>
+
+<body>
+
+    <div id="background"></div>
+
+    <header>
+        <nav class="quizzeo-nav">
+            <a href="/" class="left-section-nav">
+                <img src="/assets/logo/logo.png"
+                     alt="Logo de Quizzeo"
+                     class="nav-img">
+                <h2 class="nav-title">Quizzeo</h2>
+            </a>
+
+            <div class="mid-section-nav">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html" class="active">Créer un quiz</a></li>
+                </ul>
+            </div>
+
+            <div class="right-section-nav" id="root"></div>
+        </nav>
+    </header>
+
+    <main class="create-page">
+
+        <section class="create-heading">
+            <p class="create-eyebrow">ESPACE CRÉATEUR</p>
+
+            <h1>
+                Donnez vie à votre
+                <span>quiz.</span>
+            </h1>
+
+            <p class="create-intro">
+                Créez votre propre questionnaire, ajoutez vos questions
+                et partagez votre savoir avec les autres.
+            </p>
+        </section>
+
+        <form id="quiz-form">
+
+            <!-- INFORMATIONS DU QUIZ -->
+            <section class="create-card">
+
+                <div class="section-heading">
+                    <div class="section-number">01</div>
+
+                    <div>
+                        <h2>Informations générales</h2>
+                        <p>Présentez votre quiz aux participants.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="quiz-title">Titre du quiz *</label>
+                    <input
+                        type="text"
+                        id="quiz-title"
+                        name="titre"
+                        placeholder="Ex : Les secrets de l'espace"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="quiz-description">Description</label>
+                    <textarea
+                        id="quiz-description"
+                        name="description"
+                        placeholder="Décrivez rapidement le contenu de votre quiz..."
+                        rows="4"
+                        maxlength="500"
+                    ></textarea>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="quiz-category">Catégorie *</label>
+
+                        <select id="quiz-category" name="categorie" required>
+                            <option value="">Choisir une catégorie</option>
+                            <option value="culture-generale">Culture générale</option>
+                            <option value="sciences">Sciences</option>
+                            <option value="histoire">Histoire</option>
+                            <option value="geographie">Géographie</option>
+                            <option value="informatique">Informatique</option>
+                            <option value="sport">Sport</option>
+                            <option value="divertissement">Divertissement</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quiz-difficulty">Difficulté *</label>
+
+                        <select id="quiz-difficulty" name="difficulte" required>
+                            <option value="">Choisir une difficulté</option>
+                            <option value="facile">Facile</option>
+                            <option value="moyen">Intermédiaire</option>
+                            <option value="difficile">Difficile</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PARAMÈTRES -->
+            <section class="create-card">
+
+                <div class="section-heading">
+                    <div class="section-number">02</div>
+
+                    <div>
+                        <h2>Paramètres du quiz</h2>
+                        <p>Définissez les règles de participation.</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Plusieurs tentatives</h3>
+                            <p>Autoriser un participant à recommencer le quiz.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input
+                                type="checkbox"
+                                id="multiple-attempts"
+                                name="tentatives_multiples"
+                            >
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item attempts-limit" id="attempts-container" hidden>
+                        <div>
+                            <h3>Nombre de tentatives</h3>
+                            <p>Nombre maximum de participations par personne.</p>
+                        </div>
+
+                        <input
+                            type="number"
+                            id="attempts-limit"
+                            name="limite_tentatives"
+                            min="2"
+                            max="20"
+                            value="3"
+                        >
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- QUESTIONS -->
+            <section class="create-card">
+
+                <div class="section-heading questions-heading">
+                    <div class="section-number">03</div>
+
+                    <div>
+                        <h2>Vos questions</h2>
+                        <p>Ajoutez les questions et leurs réponses.</p>
+                    </div>
+                </div>
+
+                <div id="questions-container">
+
+                    <!-- Première question créée en JavaScript -->
+
+                </div>
+
+                <button type="button" class="add-question-btn" id="add-question">
+                    <span>+</span>
+                    Ajouter une question
+                </button>
+
+            </section>
+
+            <!-- ACTIONS -->
+            <div class="form-actions">
+
+                <a href="/" class="cancel-btn">
+                    Annuler
+                </a>
+
+                <button type="submit" class="submit-btn">
+                    Créer mon quiz
+                    <span>→</span>
+                </button>
+
+            </div>
+
+            <p id="form-feedback" role="status" aria-live="polite"></p>
+
+        </form>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <img src="/assets/logo/logo.png"
+                         alt="Logo Quizzeo"
+                         class="footer-img">
+                    <span class="footer-name">Quizzeo</span>
+                </a>
+
+                <p class="footer-text">
+                    Créez vos quiz, partagez un lien,
+                    suivez les résultats en direct.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Liens du site">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                    <li><a href="connexion.html">Se connecter</a></li>
+                </ul>
+            </nav>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Quizzeo</p>
+            <p>Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const questionsContainer = document.getElementById("questions-container");
+        const addQuestionBtn = document.getElementById("add-question");
+        const quizForm = document.getElementById("quiz-form");
+        const feedback = document.getElementById("form-feedback");
+
+        let questionCount = 0;
+
+        // Création d'une nouvelle question.
+        function addQuestion() {
+            questionCount++;
+
+            const questionCard = document.createElement("article");
+            questionCard.className = "question-card";
+            questionCard.dataset.question = questionCount;
+
+            questionCard.innerHTML = `
+                <div class="question-top">
+                    <h3>Question ${questionCount}</h3>
+
+                    <button
+                        type="button"
+                        class="delete-question"
+                        aria-label="Supprimer cette question"
+                        title="Supprimer la question"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>Intitulé de la question *</label>
+
+                    <input
+                        type="text"
+                        class="question-title"
+                        placeholder="Écrivez votre question..."
+                        maxlength="500"
+                        required
+                    >
+                </div>
+
+                <div class="answers-heading">
+                    <span>Propositions de réponses</span>
+                    <small>Sélectionnez la bonne réponse.</small>
+                </div>
+
+                <div class="answers-container"></div>
+
+                <button type="button" class="add-answer-btn">
+                    + Ajouter une réponse
+                </button>
+            `;
+
+            questionsContainer.appendChild(questionCard);
+
+            const answersContainer = questionCard.querySelector(".answers-container");
+
+            // Ajout de deux réponses par défaut.
+            addAnswer(answersContainer);
+            addAnswer(answersContainer);
+
+            // Ajouter une proposition.
+            questionCard.querySelector(".add-answer-btn")
+                .addEventListener("click", function () {
+                    if (answersContainer.children.length >= 6) {
+                        alert("Maximum 6 propositions par question.");
+                        return;
+                    }
+
+                    addAnswer(answersContainer);
+                });
+
+            // Supprimer la question.
+            questionCard.querySelector(".delete-question")
+                .addEventListener("click", function () {
+                    questionCard.remove();
+                    updateQuestionNumbers();
+                });
+        }
+
+        // Création d'une proposition de réponse.
+        function addAnswer(container) {
+            const answerCount = container.children.length + 1;
+
+            const answer = document.createElement("div");
+            answer.className = "answer-item";
+
+            answer.innerHTML = `
+                <label class="correct-answer">
+                    <input
+                        type="radio"
+                        class="correct-radio"
+                        name="correct-${questionCount}"
+                        ${answerCount === 1 ? "checked" : ""}
+                        aria-label="Définir cette proposition comme bonne réponse"
+                    >
+                    <span></span>
+                </label>
+
+                <input
+                    type="text"
+                    class="answer-input"
+                    placeholder="Proposition ${answerCount}"
+                    maxlength="250"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="delete-answer"
+                    aria-label="Supprimer cette réponse"
+                    title="Supprimer la réponse"
+                >✕</button>
+            `;
+
+            container.appendChild(answer);
+
+            answer.querySelector(".delete-answer")
+                .addEventListener("click", function () {
+                    if (container.children.length <= 2) {
+                        alert("Une question doit avoir au moins deux réponses.");
+                        return;
+                    }
+
+                    const wasCorrect = answer.querySelector(".correct-radio").checked;
+                    answer.remove();
+
+                    if (wasCorrect) {
+                        container.querySelector(".correct-radio").checked = true;
+                    }
+
+                    updateAnswerNumbers(container);
+                });
+
+            updateAnswerNumbers(container);
+        }
+
+        // Actualiser les numéros des questions.
+        function updateQuestionNumbers() {
+            const cards = questionsContainer.querySelectorAll(".question-card");
+
+            cards.forEach(function (card, index) {
+                card.querySelector(".question-top h3").textContent =
+                    "Question " + (index + 1);
+            });
+        }
+
+        // Actualiser les placeholders des réponses.
+        function updateAnswerNumbers(container) {
+            container.querySelectorAll(".answer-input").forEach(function (input, index) {
+                input.placeholder = "Proposition " + (index + 1);
+            });
+        }
+
+        // Première question automatique.
+        addQuestion();
+
+        // Bouton ajouter une question.
+        addQuestionBtn.addEventListener("click", function () {
+            addQuestion();
+        });
+
+        // Gestion des tentatives multiples.
+        const multipleAttempts = document.getElementById("multiple-attempts");
+        const attemptsContainer = document.getElementById("attempts-container");
+        const attemptsLimit = document.getElementById("attempts-limit");
+
+        multipleAttempts.addEventListener("change", function () {
+            attemptsContainer.hidden = !this.checked;
+            attemptsLimit.required = this.checked;
+        });
+
+        // Soumission du formulaire.
+        quizForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            feedback.textContent = "";
+            feedback.className = "";
+
+            const questions = questionsContainer.querySelectorAll(".question-card");
+
+            if (questions.length === 0) {
+                feedback.textContent = "Ajoutez au moins une question.";
+                feedback.className = "feedback-error";
+                return;
+            }
+
+            const quizData = {
+                titre: document.getElementById("quiz-title").value.trim(),
+                description: document.getElementById("quiz-description").value.trim(),
+                categorie: document.getElementById("quiz-category").value,
+                difficulte: document.getElementById("quiz-difficulty").value,
+                tentatives_multiples: multipleAttempts.checked,
+                limite_tentatives: multipleAttempts.checked
+                    ? Number(attemptsLimit.value)
+                    : 1,
+                questions: []
+            };
+
+            let valid = true;
+
+            questions.forEach(function (card, index) {
+                const title = card.querySelector(".question-title").value.trim();
+                const answers = card.querySelectorAll(".answer-item");
+                const answerData = [];
+
+                answers.forEach(function (answer) {
+                    const value = answer.querySelector(".answer-input").value.trim();
+                    const correct = answer.querySelector(".correct-radio").checked;
+
+                    if (!value) valid = false;
+
+                    answerData.push({
+                        texte: value,
+                        correcte: correct
+                    });
+                });
+
+                if (!title || !answerData.some(answer => answer.correcte)) {
+                    valid = false;
+                }
+
+                quizData.questions.push({
+                    numero: index + 1,
+                    intitule: title,
+                    propositions: answerData
+                });
+            });
+
+            if (!valid) {
+                feedback.textContent =
+                    "Vérifiez que chaque question et chaque réponse sont remplies et qu'une bonne réponse est sélectionnée.";
+                feedback.className = "feedback-error";
+                return;
+            }
+
+            if (!quizForm.reportValidity()) return;
+
+            // Pour le moment, les données sont préparées côté navigateur.
+            // Elles seront envoyées à l'API lors de l'intégration backend.
+            console.log("Quiz préparé :", quizData);
+
+            feedback.textContent =
+                "Votre quiz est correctement préparé ! L'enregistrement sera disponible après la connexion à la base de données.";
+            feedback.className = "feedback-success";
+        });
+    </script>
+
+    <script type="module" src="/src/main.jsx"></script>
+
+</body>
+</html>
