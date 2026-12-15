@@ -189,6 +189,7 @@
                     feedback.classList.add(result.ok ? "is-success" : "is-error");
                     if (result.ok) {
                         form.reset();
+                        window.location.href = "compte.html";
                     }
                 })
                 .catch(function () {
