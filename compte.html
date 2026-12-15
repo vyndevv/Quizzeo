@@ -382,6 +382,34 @@
                 });
         }
 
+        // Supprime un quiz terminé puis recharge la liste.
+        function deleteQuiz(idQuiz, button) {
+            fetch("/api/delete_quiz.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ id_quiz: idQuiz })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.json.success) {
+                        setFeedback(result.json.message || "Impossible de supprimer le quiz.", "error");
+                        if (button) button.disabled = false;
+                        return;
+                    }
+                    setFeedback(result.json.message || "Quiz supprimé.", "success");
+                    loadMyQuizzes();
+                })
+                .catch(function () {
+                    setFeedback("Impossible de contacter le serveur.", "error");
+                    if (button) button.disabled = false;
+                });
+        }
+
         // Formate une date MySQL sans l'heure.
         function formatShortDate(value) {
             if (!value) return "—";
@@ -433,7 +461,8 @@
                         meta.className = "account-quiz-meta";
                         meta.textContent =
                             formatShortDate(quiz.date_creation) +
-                            " · " + quiz.nb_questions + (quiz.nb_questions > 1 ? " questions" : " question");
+                            " · " + quiz.nb_questions + (quiz.nb_questions > 1 ? " questions" : " question") +
+                            (quiz.code ? " · Code " + quiz.code : "");
                         text.appendChild(meta);
 
                         var side = document.createElement("div");
@@ -456,6 +485,20 @@
                                 changeQuizStatut(quiz.id_quiz, prochain.statut, action);
                             });
                             side.appendChild(action);
+                        }
+
+                        // Bouton pour supprimer un quiz terminé.
+                        if (quiz.statut === "termine") {
+                            var supprimer = document.createElement("button");
+                            supprimer.type = "button";
+                            supprimer.className = "account-quiz-action account-quiz-delete";
+                            supprimer.textContent = "Supprimer";
+                            supprimer.addEventListener("click", function () {
+                                if (!window.confirm("Supprimer définitivement le quiz \"" + quiz.titre + "\" ?")) return;
+                                supprimer.disabled = true;
+                                deleteQuiz(quiz.id_quiz, supprimer);
+                            });
+                            side.appendChild(supprimer);
                         }
 
                         item.appendChild(text);

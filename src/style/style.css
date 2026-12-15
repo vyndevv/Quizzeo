@@ -471,6 +471,22 @@ body {
     outline-offset: 2px;
 }
 
+.account-quiz-action.account-quiz-delete {
+    border-color: rgba(200, 35, 59, 0.4);
+    background: rgba(200, 35, 59, 0.08);
+    color: #a31b30;
+}
+
+.account-quiz-action.account-quiz-delete:hover {
+    background: rgba(200, 35, 59, 0.16);
+    border-color: rgba(200, 35, 59, 0.65);
+}
+
+.account-quiz-action.account-quiz-delete:focus-visible {
+    outline: 2px solid #a31b30;
+    outline-offset: 2px;
+}
+
 .account-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
