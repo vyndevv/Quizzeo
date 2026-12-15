@@ -1,13 +1,24 @@
+import { useEffect, useState } from 'react';
 import StarBorder from './components/StarBorder/StarBorder';
 
-// Ce fichier ne contient que les effets / composants React.
-// La mise en page (header, nav, hero) est écrite en HTML dans index.html.
+// Icône de compte dans la navbar.
+// Connecté : mène à la page de compte. Sinon : mène à la connexion.
 export default function App() {
+  const [connecte, setConnecte] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/me.php', { credentials: 'same-origin' })
+      .then(res => setConnecte(res.ok))
+      .catch(() => setConnecte(false));
+  }, []);
+
   return (
     <StarBorder
       as="a"
-      href="connexion.html"
-      className="btn-login"
+      href={connecte ? 'compte.html' : 'connexion.html'}
+      className="btn-login btn-account"
+      aria-label={connecte ? 'Mon compte' : 'Se connecter'}
+      title={connecte ? 'Mon compte' : 'Se connecter'}
       color="#ffcf8a"
       trailColor="#e8a046"
       duration={5}
@@ -21,7 +32,10 @@ export default function App() {
       textColor="#FAF9F6"
       borderColor="rgba(232, 160, 70, 0.45)"
     >
-      Se connecter
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 19.5a7 7 0 0 1 14 0" />
+      </svg>
     </StarBorder>
   );
 }
