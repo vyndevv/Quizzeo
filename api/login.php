@@ -47,6 +47,10 @@ try {
 
     session_start();
     session_regenerate_id(true);
+
+    $pdo->prepare('UPDATE utilisateurs SET derniere_connexion = NOW() WHERE id_utilisateur = ?')
+        ->execute([(int) $user['id_utilisateur']]);
+
     $_SESSION['user'] = [
         'id_utilisateur' => (int) $user['id_utilisateur'],
         'nom' => $user['nom'],
