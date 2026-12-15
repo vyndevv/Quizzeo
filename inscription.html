@@ -46,7 +46,7 @@
                     Créez votre compte pour lancer vos quiz, inviter des participants et suivre les résultats.
                 </p>
 
-                <form class="auth-form">
+                <form class="auth-form" id="register-form" novalidate>
                     <div class="auth-field">
                         <label for="role">Je m'inscris en tant que</label>
                         <div class="auth-input auth-select">
@@ -167,8 +167,9 @@
                         </div>
                     </div>
 
-                    <!-- UI seule : le bouton ne déclenche aucun envoi pour l'instant. -->
-                    <button type="button" class="auth-submit">Créer mon compte</button>
+                    <p class="auth-feedback" id="register-feedback" role="status" aria-live="polite"></p>
+
+                    <button type="submit" class="auth-submit">Créer mon compte</button>
                 </form>
 
                 <p class="auth-alt">
@@ -218,6 +219,56 @@
                 eye.setAttribute("aria-pressed", String(!shown));
                 eye.setAttribute("aria-label", shown ? "Afficher le mot de passe" : "Masquer le mot de passe");
             });
+        });
+
+        // Envoi du formulaire d'inscription vers l'API PHP.
+        var form = document.getElementById("register-form");
+        var feedback = document.getElementById("register-feedback");
+        var submitBtn = form.querySelector(".auth-submit");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            feedback.textContent = "";
+            feedback.classList.remove("is-success", "is-error");
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            fetch("/api/register.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    nom: form.nom.value,
+                    prenom: form.prenom.value,
+                    email: form.email.value,
+                    role: form.role.value,
+                    password: form.password.value,
+                    password_confirm: form.password_confirm.value
+                })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    feedback.textContent = result.json.message || (result.ok ? "Compte créé." : "Une erreur est survenue.");
+                    feedback.classList.add(result.ok ? "is-success" : "is-error");
+                    if (result.ok) {
+                        form.reset();
+                    }
+                })
+                .catch(function () {
+                    feedback.textContent = "Impossible de contacter le serveur.";
+                    feedback.classList.add("is-error");
+                })
+                .finally(function () {
+                    submitBtn.disabled = false;
+                });
         });
     </script>
     <script type="module" src="/src/main.jsx"></script>
