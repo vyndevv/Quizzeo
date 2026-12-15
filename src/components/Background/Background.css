@@ -1,0 +1,87 @@
+/* --- FOND DU SITE (React) --- */
+.site-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(232, 160, 70, 0.05) 0%, rgba(232, 160, 70, 0) 22%),
+        radial-gradient(125% 95% at 16% -8%, #2d3459 0%, #1c2138 44%, #0d101c 100%);
+}
+
+/* Halos colorés, flous et très peu opaques, pour donner de la profondeur. */
+.bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    translate: calc(var(--pointer-x, 0) * 26px) calc(var(--pointer-y, 0) * 22px);
+    transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bg-glow--warm {
+    top: -24vmax;
+    right: -24vmax;
+    width: 60vmax;
+    height: 60vmax;
+    background: radial-gradient(circle, rgba(232, 160, 70, 0.24) 0%, rgba(232, 160, 70, 0) 68%);
+    filter: blur(50px);
+    animation: bg-drift-warm 28s ease-in-out infinite alternate;
+}
+
+.bg-glow--indigo {
+    bottom: -28vmax;
+    left: -18vmax;
+    width: 78vmax;
+    height: 78vmax;
+    background: radial-gradient(circle, rgba(120, 129, 189, 0.45) 0%, rgba(120, 129, 189, 0) 70%);
+    filter: blur(40px);
+    animation: bg-drift-indigo 36s ease-in-out infinite alternate;
+}
+
+@keyframes bg-drift-warm {
+    from {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        transform: translate3d(-5%, 6%, 0) scale(1.1);
+    }
+}
+
+@keyframes bg-drift-indigo {
+    from {
+        transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    to {
+        transform: translate3d(6%, -4%, 0) scale(1);
+    }
+}
+
+/* Assombrissement des bords : le regard reste au centre. */
+.bg-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        120% 100% at 50% 38%,
+        rgba(9, 11, 20, 0) 52%,
+        rgba(9, 11, 20, 0.45) 100%
+    );
+}
+
+/* Grain fin pour casser les dégradés et éviter l'effet « aplat numérique ». */
+.bg-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 140px 140px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-glow {
+        animation: none;
+        translate: none;
+        transition: none;
+    }
+}
