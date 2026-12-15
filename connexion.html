@@ -46,7 +46,7 @@
                     Connectez-vous pour retrouver vos quiz, vos questions et les résultats de vos participants.
                 </p>
 
-                <form class="auth-form">
+                <form class="auth-form" id="login-form" novalidate>
                     <div class="auth-field">
                         <label for="email">Adresse e-mail</label>
                         <div class="auth-input">
@@ -102,8 +102,9 @@
                         <a href="#" class="auth-link">Mot de passe oublié ?</a>
                     </div>
 
-                    <!-- UI seule : le bouton ne déclenche aucun envoi pour l'instant. -->
-                    <button type="button" class="auth-submit">Se connecter</button>
+                    <p class="auth-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+
+                    <button type="submit" class="auth-submit">Se connecter</button>
                 </form>
 
                 <p class="auth-alt">
@@ -152,6 +153,53 @@
             password.type = shown ? "password" : "text";
             eye.setAttribute("aria-pressed", String(!shown));
             eye.setAttribute("aria-label", shown ? "Afficher le mot de passe" : "Masquer le mot de passe");
+        });
+
+        // Envoi du formulaire de connexion vers l'API PHP.
+        var form = document.getElementById("login-form");
+        var feedback = document.getElementById("login-feedback");
+        var submitBtn = form.querySelector(".auth-submit");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            feedback.textContent = "";
+            feedback.classList.remove("is-success", "is-error");
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            fetch("/api/login.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    email: form.email.value,
+                    password: form.password.value
+                })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    feedback.textContent = result.json.message || (result.ok ? "Connexion réussie." : "Une erreur est survenue.");
+                    feedback.classList.add(result.ok ? "is-success" : "is-error");
+                    if (result.ok) {
+                        form.reset();
+                    }
+                })
+                .catch(function () {
+                    feedback.textContent = "Impossible de contacter le serveur.";
+                    feedback.classList.add("is-error");
+                })
+                .finally(function () {
+                    submitBtn.disabled = false;
+                });
         });
     </script>
     <script type="module" src="/src/main.jsx"></script>
