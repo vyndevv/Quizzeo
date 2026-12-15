@@ -10,6 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+session_start();
+
 $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 $data = $_POST;
 
@@ -27,6 +29,16 @@ $email = trim((string) ($data['email'] ?? ''));
 $role = trim((string) ($data['role'] ?? ''));
 $password = (string) ($data['password'] ?? '');
 $passwordConfirm = (string) ($data['password_confirm'] ?? '');
+$captcha = trim((string) ($data['captcha'] ?? ''));
+
+// Vérifie la réponse au captcha (addition).
+if (!isset($_SESSION['captcha']) || !ctype_digit($captcha) || (int) $captcha !== (int) $_SESSION['captcha']) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Réponse au captcha incorrecte.']);
+    exit;
+}
+
+unset($_SESSION['captcha']);
 
 // Validation des champs.
 if ($nom === '' || $prenom === '' || $email === '' || $role === '' || $password === '') {

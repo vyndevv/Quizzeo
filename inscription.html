@@ -166,6 +166,20 @@
                         </div>
                     </div>
 
+                    <div class="auth-field">
+                        <label for="captcha">Vérification : combien font <span id="captcha-question">…</span> ?</label>
+                        <div class="auth-input">
+                            <input
+                                id="captcha"
+                                name="captcha"
+                                type="text"
+                                inputmode="numeric"
+                                placeholder="Votre réponse"
+                                required
+                            >
+                        </div>
+                    </div>
+
                     <p class="auth-feedback" id="register-feedback" role="status" aria-live="polite"></p>
 
                     <button type="submit" class="auth-submit">Créer mon compte</button>
@@ -223,6 +237,17 @@
         var form = document.getElementById("register-form");
         var feedback = document.getElementById("register-feedback");
         var submitBtn = form.querySelector(".auth-submit");
+        var captchaQuestion = document.getElementById("captcha-question");
+
+        // Charge une nouvelle addition à chaque affichage de la page.
+        function loadCaptcha() {
+            fetch("/api/captcha.php")
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    captchaQuestion.textContent = json.question;
+                });
+        }
+        loadCaptcha();
 
         form.addEventListener("submit", function (event) {
             event.preventDefault();
@@ -245,7 +270,8 @@
                     email: form.email.value,
                     role: form.role.value,
                     password: form.password.value,
-                    password_confirm: form.password_confirm.value
+                    password_confirm: form.password_confirm.value,
+                    captcha: form.captcha.value
                 })
             })
                 .then(function (res) {
@@ -258,6 +284,8 @@
                     feedback.classList.add(result.ok ? "is-success" : "is-error");
                     if (result.ok) {
                         form.reset();
+                    } else {
+                        loadCaptcha();
                     }
                 })
                 .catch(function () {
