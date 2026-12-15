@@ -6,10 +6,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
-      // Deux pages : l'accueil et la connexion.
+      // Trois pages : l'accueil, la connexion et l'inscription.
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
-        connexion: fileURLToPath(new URL('./connexion.html', import.meta.url))
+        connexion: fileURLToPath(new URL('./connexion.html', import.meta.url)),
+        inscription: fileURLToPath(new URL('./inscription.html', import.meta.url))
       }
     }
   }
