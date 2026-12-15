@@ -742,6 +742,46 @@ body {
     color: rgba(250, 249, 246, 0.3);
 }
 
+.auth-select select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    padding: 12px 38px 12px 40px;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.auth-select select:focus {
+    outline: none;
+}
+
+.auth-select select option {
+    background: #141826;
+    color: var(--text-color);
+}
+
+.auth-select .auth-chevron {
+    position: absolute;
+    right: 13px;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: rgba(250, 249, 246, 0.36);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: stroke 0.2s ease;
+}
+
+.auth-select:focus-within .auth-chevron {
+    stroke: rgba(232, 160, 70, 0.9);
+}
+
 .auth-eye {
     display: grid;
     place-items: center;
