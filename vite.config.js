@@ -19,7 +19,9 @@ export default defineConfig({
         connexion: fileURLToPath(new URL('./connexion.html', import.meta.url)),
         inscription: fileURLToPath(new URL('./inscription.html', import.meta.url)),
         compte: fileURLToPath(new URL('./compte.html', import.meta.url)),
-        createquizz: fileURLToPath(new URL('./createquizz.html', import.meta.url))
+        createquizz: fileURLToPath(new URL('./createquizz.html', import.meta.url)),
+        rejoindre: fileURLToPath(new URL('./rejoindre.html', import.meta.url)),
+        resultat: fileURLToPath(new URL('./resultat.html', import.meta.url))
       }
     }
   }

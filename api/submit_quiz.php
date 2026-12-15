@@ -1,0 +1,203 @@
+<?php
+
+require_once __DIR__ . '/config.php';
+
+header('Content-Type: application/json; charset=utf-8');
+
+session_start();
+
+if (empty($_SESSION['user'])) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Connectez-vous pour répondre à un quiz.']);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
+    exit;
+}
+
+$data = json_decode(file_get_contents('php://input'), true);
+if (!is_array($data)) {
+    $data = $_POST;
+}
+
+$userId = (int) $_SESSION['user']['id_utilisateur'];
+$idQuiz = (int) ($data['id_quiz'] ?? 0);
+$answers = $data['answers'] ?? [];
+
+if ($idQuiz <= 0 || !is_array($answers)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Requête invalide.']);
+    exit;
+}
+
+try {
+    $pdo = getDatabase();
+    $pdo->beginTransaction();
+
+    // Verrouille le quiz et vérifie qu'il est toujours jouable.
+    $stmt = $pdo->prepare(
+        "SELECT id_quiz, titre, type, statut, actif, tentatives_max
+         FROM quiz
+         WHERE id_quiz = ?
+         FOR UPDATE"
+    );
+    $stmt->execute([$idQuiz]);
+    $quiz = $stmt->fetch();
+
+    if (!$quiz || $quiz['statut'] !== 'lance' || (int) $quiz['actif'] !== 1) {
+        $pdo->rollBack();
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => "Ce quiz n'est plus disponible."]);
+        exit;
+    }
+
+    // Un quiz ne peut être joué qu'une seule fois par utilisateur.
+    $stmtTentatives = $pdo->prepare(
+        'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
+    );
+    $stmtTentatives->execute([$userId, $idQuiz]);
+    $nbTentatives = (int) $stmtTentatives->fetchColumn();
+
+    if ($nbTentatives > 0) {
+        $pdo->rollBack();
+        http_response_code(403);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.',
+        ]);
+        exit;
+    }
+
+    $numeroTentative = 1;
+
+    // Questions et choix du quiz.
+    $stmtQuestions = $pdo->prepare(
+        'SELECT id_question, enonce, points
+         FROM questions
+         WHERE id_quiz = ?
+         ORDER BY ordre ASC'
+    );
+    $stmtQuestions->execute([$idQuiz]);
+    $questions = $stmtQuestions->fetchAll();
+
+    if (count($questions) === 0) {
+        $pdo->rollBack();
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Ce quiz ne contient aucune question.']);
+        exit;
+    }
+
+    $stmtChoix = $pdo->prepare(
+        'SELECT id_choix, id_question, est_correct
+         FROM choix_reponses
+         WHERE id_question IN (
+             SELECT id_question FROM questions WHERE id_quiz = ?
+         )
+         ORDER BY ordre ASC'
+    );
+    $stmtChoix->execute([$idQuiz]);
+
+    $choixParQuestion = [];
+    $idChoixValides = [];
+    foreach ($stmtChoix->fetchAll() as $choix) {
+        $idQuestion = (int) $choix['id_question'];
+        $idChoix = (int) $choix['id_choix'];
+        $choixParQuestion[$idQuestion][] = [
+            'id_choix' => $idChoix,
+            'est_correct' => (int) $choix['est_correct'] === 1,
+        ];
+        $idChoixValides[$idChoix] = $idQuestion;
+    }
+
+    // Crée la participation (terminée immédiatement, correction immédiate).
+    $stmtParticipation = $pdo->prepare(
+        "INSERT INTO participations (id_utilisateur, id_quiz, numero_tentative, date_fin, statut)
+         VALUES (?, ?, ?, NOW(), 'corrige')"
+    );
+    $stmtParticipation->execute([$userId, $idQuiz, $numeroTentative]);
+    $idParticipation = (int) $pdo->lastInsertId();
+
+    $stmtReponse = $pdo->prepare(
+        'INSERT INTO reponses_utilisateurs (id_participation, id_question, id_quiz, points_obtenus)
+         VALUES (?, ?, ?, ?)'
+    );
+    $stmtSelection = $pdo->prepare(
+        'INSERT INTO reponses_selectionnees (id_reponse, id_choix, id_question)
+         VALUES (?, ?, ?)'
+    );
+
+    $score = 0.0;
+    $totalPoints = 0.0;
+    $correction = [];
+
+    foreach ($questions as $question) {
+        $idQuestion = (int) $question['id_question'];
+        $points = (float) $question['points'];
+        $totalPoints += $points;
+
+        // Réponse envoyée : un identifiant de choix appartenant bien à cette question.
+        $choixChoisi = isset($answers[$idQuestion]) ? (int) $answers[$idQuestion] : 0;
+        if ($choixChoisi <= 0 || ($idChoixValides[$choixChoisi] ?? 0) !== $idQuestion) {
+            $choixChoisi = 0;
+        }
+
+        $estCorrect = false;
+        if ($choixChoisi > 0) {
+            foreach ($choixParQuestion[$idQuestion] ?? [] as $choix) {
+                if ($choix['id_choix'] === $choixChoisi && $choix['est_correct']) {
+                    $estCorrect = true;
+                    break;
+                }
+            }
+        }
+
+        $pointsObtenus = $estCorrect ? $points : 0.0;
+        $score += $pointsObtenus;
+
+        $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, $pointsObtenus]);
+        $idReponse = (int) $pdo->lastInsertId();
+
+        if ($choixChoisi > 0) {
+            $stmtSelection->execute([$idReponse, $choixChoisi, $idQuestion]);
+        }
+
+        $bonneReponse = 0;
+        foreach ($choixParQuestion[$idQuestion] ?? [] as $choix) {
+            if ($choix['est_correct']) {
+                $bonneReponse = $choix['id_choix'];
+                break;
+            }
+        }
+
+        $correction[] = [
+            'id_question' => $idQuestion,
+            'id_choix_selectionne' => $choixChoisi,
+            'id_choix_correct' => $bonneReponse,
+            'est_correct' => $estCorrect,
+            'points_obtenus' => $pointsObtenus,
+            'points' => $points,
+        ];
+    }
+
+    $pdo->commit();
+
+    echo json_encode([
+        'success' => true,
+        'id_participation' => $idParticipation,
+        'numero_tentative' => $numeroTentative,
+        'score' => $score,
+        'total_points' => $totalPoints,
+        'peut_rejouer' => false,
+        'correction' => $correction,
+    ]);
+} catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Erreur submit_quiz.php : ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Impossible de valider vos réponses.']);
+}
