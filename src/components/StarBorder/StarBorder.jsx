@@ -24,6 +24,14 @@ const TAU = Math.PI * 2;
 const WHITE = [255, 255, 255];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const sampleStops = (stops, t) => {
+  if (!stops.length) return WHITE;
+  if (stops.length === 1) return stops[0];
+  const pos = clamp(t, 0, 1) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(pos));
+  return mix(stops[i], stops[i + 1], pos - i);
+};
 const wrap = (value, total) => ((value % total) + total) % total;
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -152,11 +160,13 @@ const StarBorder = ({
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
   const palette = THEMES[theme] ?? THEMES.dark;
-  const light = color ?? palette.light;
+  const gradient = Array.isArray(color) ? color.filter(Boolean) : null;
+  const light = gradient ? gradient[gradient.length - 1] : color ?? palette.light;
   const settings = {
     light: theme === 'light',
     color: light,
-    trailColor: trailColor ?? light,
+    gradient,
+    trailColor: trailColor ?? (gradient ? gradient[0] : light),
     duration: Math.max(0.3, duration),
     thickness: Math.max(0.5, thickness),
     radius: Math.max(0, radius),
@@ -200,7 +210,7 @@ const StarBorder = ({
     };
     const pulses = [];
     const dust = [];
-    const colors = { key: '', head: WHITE, tail: WHITE };
+    const colors = { key: '', head: WHITE, tail: WHITE, stops: [] };
     let raf = 0;
     let last = performance.now();
     let alive = true;
@@ -252,7 +262,7 @@ const StarBorder = ({
         pointAt(shape, head - sign * length * (i / steps), point);
         const u = 1 - (i - 0.5) / steps;
         const fade = u * u * intensity;
-        let tone = mix(colors.tail, colors.head, u);
+        let tone = colors.stops.length > 1 ? sampleStops(colors.stops, u) : mix(colors.tail, colors.head, u);
         if (!s.light) tone = mix(tone, WHITE, u ** 6 * 0.65);
         ctx.lineCap = tip && i === 1 ? 'round' : 'butt';
         stroke(px, py, point.x, point.y, 2 + 6 * s.glow, rgba(tone, fade * (s.light ? 0.1 : 0.2) * s.glow));
@@ -404,11 +414,12 @@ const StarBorder = ({
       last = now;
       state.time += dt;
 
-      const key = `${s.color}|${s.trailColor}`;
+      const key = `${(s.gradient ?? [s.color]).join('|')}|${s.trailColor}`;
       if (key !== colors.key) {
         colors.key = key;
         colors.head = toRgb(s.color);
         colors.tail = toRgb(s.trailColor);
+        colors.stops = s.gradient && s.gradient.length > 1 ? s.gradient.map(toRgb) : [];
       }
 
       const shape = shapeFor(s);
@@ -555,13 +566,14 @@ const StarBorder = ({
   return (
     <Component
       ref={rootRef}
-      className={`star-border${className ? ` ${className}` : ''}`}
+      className={`star-border${gradient ? ' star-border--ring' : ''}${className ? ` ${className}` : ''}`}
       style={{
         '--star-border-radius': `${settings.radius}px`,
         '--star-border-thickness': `${settings.thickness}px`,
         '--star-border-surface': backgroundColor ?? palette.surface,
         '--star-border-text': textColor ?? palette.text,
         '--star-border-track': borderColor ?? palette.track,
+        ...(gradient ? { '--star-border-ring': `linear-gradient(135deg, ${gradient.join(', ')})` } : null),
         ...style
       }}
       {...(Component === 'button' && rest.type === undefined ? { type: 'button' } : null)}

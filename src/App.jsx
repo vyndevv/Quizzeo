@@ -19,8 +19,7 @@ export default function App() {
       className="btn-login btn-account"
       aria-label={connecte ? 'Mon compte' : 'Se connecter'}
       title={connecte ? 'Mon compte' : 'Se connecter'}
-      color="#f2c230"
-      trailColor="#e0a51c"
+      color={['#8a76e2', '#d9263e', '#f2c230']}
       duration={5}
       trailLength={0.3}
       thickness={1}

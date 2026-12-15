@@ -28,6 +28,21 @@
   pointer-events: none;
 }
 
+.star-border--ring::before {
+  box-sizing: border-box;
+  padding: var(--star-border-thickness);
+  box-shadow: none;
+  background: var(--star-border-ring);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
 .star-border__light {
   position: absolute;
   top: -48px;
