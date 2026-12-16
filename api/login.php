@@ -2,24 +2,27 @@
 require_once 'functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $pdo = getDB();
     $email = trim($_POST['email'] ?? '');
     $pass = $_POST['password'] ?? '';
 
-    foreach (lireLignes('users.txt') as $u) {
-        if ($u[3] === $email && password_verify($pass, $u[4])) {
-            // Rejet si désactivé par l'admin
-            if ($u[6] == 0) {
-                header('Location: ../index.html?error=disabled');
-                exit();
-            }
+    $stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = ?");
+    $stmt->execute([$email]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            $_SESSION['user'] = [
-                'id' => $u[0], 'nom' => $u[1], 'prenom' => $u[2],
-                'email' => $u[3], 'role' => $u[5]
-            ];
-            header('Location: ../dashboard.html');
+    if ($user && password_verify($pass, $user['mot_de_passe_hash'])) {
+        // Bloque si désactivé par l'admin
+        if (!$user['actif']) {
+            header('Location: ../index.html?error=disabled');
             exit();
         }
+
+        // Met à jour la date de dernière connexion
+        $pdo->prepare("UPDATE utilisateurs SET derniere_connexion = NOW() WHERE id_utilisateur = ?")->execute([$user['id_utilisateur']]);
+
+        $_SESSION['user'] = $user;
+        header('Location: ../dashboard.html');
+        exit();
     }
 
     header('Location: ../index.html?error=invalid');

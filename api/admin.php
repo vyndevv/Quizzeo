@@ -1,32 +1,19 @@
 <?php
 require_once 'functions.php';
+if (($_SESSION['user']['role'] ?? '') !== 'admin') { header('Location: ../index.html'); exit(); }
 
-// Vérifie que c'est bien l'admin
-if (($_SESSION['user']['role'] ?? '') !== 'admin') {
-    header('Location: ../index.html');
-    exit();
-}
+$pdo = getDB();
 
-// Activer / Désactiver un utilisateur (colonne 6 dans users.txt)
+// Activer / Désactiver un compte
 if (isset($_GET['toggle_user'])) {
-    $users = lireLignes('users.txt');
-    foreach ($users as &$u) {
-        if ($u[0] === $_GET['toggle_user'] && $u[5] !== 'admin') {
-            $u[6] = ($u[6] == 1) ? 0 : 1;
-        }
-    }
-    sauverTout('users.txt', $users);
+    $stmt = $pdo->prepare("UPDATE utilisateurs SET actif = NOT actif WHERE id_utilisateur = ? AND role != 'admin'");
+    $stmt->execute([$_GET['toggle_user']]);
 }
 
-// Activer / Désactiver un quiz (colonne 4 dans quizzes.txt)
+// Activer / Désactiver un quiz
 if (isset($_GET['toggle_quiz'])) {
-    $quizzes = lireLignes('quizzes.txt');
-    foreach ($quizzes as &$q) {
-        if ($q[0] === $_GET['toggle_quiz']) {
-            $q[4] = ($q[4] == 1) ? 0 : 1;
-        }
-    }
-    sauverTout('quizzes.txt', $quizzes);
+    $stmt = $pdo->prepare("UPDATE quiz SET actif = NOT actif WHERE id_quiz = ?");
+    $stmt->execute([$_GET['toggle_quiz']]);
 }
 
 header('Location: ../admin.html');
