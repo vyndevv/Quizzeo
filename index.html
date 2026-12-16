@@ -8,32 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lilita+One&family=Montserrat:wght@300;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
     <title>Quizzeo</title>
-    <script>
-        // Page protégée : un visiteur non connecté est redirigé vers la connexion.
-        fetch('/api/me.php', { credentials: 'same-origin' }).then(function (res) {
-            if (!res.ok) {
-                window.location.replace('connexion.html');
-                return null;
-            }
-            return res.json();
-        }).then(function (json) {
-            // Un administrateur n'a accès qu'à la page admin.html.
-            if (json && json.user && json.user.role === 'admin') {
-                window.location.replace('admin.html');
-                return;
-            }
-            if (json && json.user && json.user.role === 'utilisateur') {
-                window.addEventListener('DOMContentLoaded', function () {
-                    document.querySelectorAll('a[href="createquizz.html"]').forEach(function (a) {
-                        var li = a.closest('li');
-                        if (li) li.remove(); else a.remove();
-                    });
-                });
-            }
-        }).catch(function () {
-            window.location.replace('connexion.html');
-        });
-    </script>
 </head>
 <body>
     <!-- Fond animé monté par React, derrière toute la page. -->
@@ -204,6 +178,8 @@
         </div>
     </footer>
 
+    <script type="module" src="/src/js/index.js"></script>
+    <script type="module" src="/src/nav.js"></script>
     <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
