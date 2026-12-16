@@ -30,6 +30,57 @@ function getDatabase(): PDO
     return $pdo;
 }
 
+// Vérifie la session et que le compte est toujours actif.
+// Si le compte est désactivé ou supprimé, la session est détruite et la requête s'arrête.
+function requireActiveUser(): array
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    if (empty($_SESSION['user']['id_utilisateur'])) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Non connecté.']);
+        exit;
+    }
+
+    try {
+        $pdo = getDatabase();
+        $stmt = $pdo->prepare(
+            'SELECT id_utilisateur, nom, prenom, email, role, actif FROM utilisateurs WHERE id_utilisateur = ?'
+        );
+        $stmt->execute([(int) $_SESSION['user']['id_utilisateur']]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        error_log('Erreur vérification compte : ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Erreur serveur, veuillez réessayer.']);
+        exit;
+    }
+
+    if (!$row || (int) $row['actif'] !== 1) {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+        session_destroy();
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Votre compte a été désactivé.']);
+        exit;
+    }
+
+    $_SESSION['user'] = [
+        'id_utilisateur' => (int) $row['id_utilisateur'],
+        'nom' => $row['nom'],
+        'prenom' => $row['prenom'],
+        'email' => $row['email'],
+        'role' => $row['role'],
+    ];
+
+    return $_SESSION['user'];
+}
+
 // Si le fichier est ouvert directement dans le navigateur, testez la connexion.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     header('Content-Type: text/plain; charset=utf-8');

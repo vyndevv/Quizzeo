@@ -6,13 +6,7 @@ require_once __DIR__ . '/quiz_code.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-session_start();
-
-if (empty($_SESSION['user'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Connectez-vous pour rejoindre un quiz.']);
-    exit;
-}
+requireActiveUser();
 
 $idQuiz = (int) ($_GET['id'] ?? 0);
 

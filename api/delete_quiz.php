@@ -4,13 +4,7 @@ require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-session_start();
-
-if (empty($_SESSION['user'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Non connecté.']);
-    exit;
-}
+$user = requireActiveUser();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -27,7 +21,7 @@ if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
     }
 }
 
-$userId = (int) $_SESSION['user']['id_utilisateur'];
+$userId = (int) $user['id_utilisateur'];
 $idQuiz = (int) ($data['id_quiz'] ?? 0);
 
 if ($idQuiz <= 0) {

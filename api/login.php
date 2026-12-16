@@ -34,7 +34,7 @@ try {
     $pdo = getDatabase();
 
     $stmt = $pdo->prepare(
-        'SELECT id_utilisateur, nom, prenom, email, mot_de_passe_hash, role FROM utilisateurs WHERE email = ?'
+        'SELECT id_utilisateur, nom, prenom, email, mot_de_passe_hash, role, actif FROM utilisateurs WHERE email = ?'
     );
     $stmt->execute([$email]);
     $user = $stmt->fetch();
@@ -42,6 +42,12 @@ try {
     if (!$user || !password_verify($password, $user['mot_de_passe_hash'])) {
         http_response_code(401);
         echo json_encode(['success' => false, 'message' => 'E-mail ou mot de passe incorrect.']);
+        exit;
+    }
+
+    if ((int) $user['actif'] !== 1) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Votre compte a été désactivé. Contactez un administrateur.']);
         exit;
     }
 

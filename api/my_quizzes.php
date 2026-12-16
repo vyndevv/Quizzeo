@@ -5,13 +5,7 @@ require_once __DIR__ . '/quiz_code.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-session_start();
-
-if (empty($_SESSION['user'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Non connecté.']);
-    exit;
-}
+$user = requireActiveUser();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -19,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
-$userId = (int) $_SESSION['user']['id_utilisateur'];
+$userId = (int) $user['id_utilisateur'];
 
 try {
     $pdo = getDatabase();

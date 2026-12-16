@@ -5,13 +5,7 @@ require_once __DIR__ . '/quiz_code.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-session_start();
-
-if (empty($_SESSION['user'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Connectez-vous pour rejoindre un quiz.']);
-    exit;
-}
+$user = requireActiveUser();
 
 $data = $_POST;
 
@@ -61,7 +55,7 @@ try {
     $stmtDeja = $pdo->prepare(
         'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
     );
-    $stmtDeja->execute([(int) $_SESSION['user']['id_utilisateur'], $idQuiz]);
+    $stmtDeja->execute([(int) $user['id_utilisateur'], $idQuiz]);
     $nbTentatives = (int) $stmtDeja->fetchColumn();
     $tentativesMax = $quizTrouve['tentatives_max'];
     if ($tentativesMax !== null && $nbTentatives >= (int) $tentativesMax) {

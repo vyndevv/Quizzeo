@@ -4,13 +4,7 @@ require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-session_start();
-
-if (empty($_SESSION['user'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Connectez-vous pour répondre à un quiz.']);
-    exit;
-}
+$user = requireActiveUser();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -23,7 +17,7 @@ if (!is_array($data)) {
     $data = $_POST;
 }
 
-$userId = (int) $_SESSION['user']['id_utilisateur'];
+$userId = (int) $user['id_utilisateur'];
 $idQuiz = (int) ($data['id_quiz'] ?? 0);
 $answers = $data['answers'] ?? [];
 
