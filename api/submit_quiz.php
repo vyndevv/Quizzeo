@@ -21,6 +21,11 @@ if (!is_array($data)) {
 $userId = (int) $user['id_utilisateur'];
 $idQuiz = (int) ($data['id_quiz'] ?? 0);
 $answers = $data['answers'] ?? [];
+$reponsesLibres = $data['reponses_libres'] ?? [];
+
+if (!is_array($reponsesLibres)) {
+    $reponsesLibres = [];
+}
 
 if ($idQuiz <= 0 || !is_array($answers)) {
     http_response_code(400);
@@ -74,7 +79,7 @@ try {
 
     // Questions et choix du quiz.
     $stmtQuestions = $pdo->prepare(
-        'SELECT id_question, enonce, points
+        'SELECT id_question, enonce, type, points
          FROM questions
          WHERE id_quiz = ?
          ORDER BY ordre ASC'
@@ -120,8 +125,8 @@ try {
     $idParticipation = (int) $pdo->lastInsertId();
 
     $stmtReponse = $pdo->prepare(
-        'INSERT INTO reponses_utilisateurs (id_participation, id_question, id_quiz, points_obtenus)
-         VALUES (?, ?, ?, ?)'
+        'INSERT INTO reponses_utilisateurs (id_participation, id_question, id_quiz, reponse_libre, points_obtenus)
+         VALUES (?, ?, ?, ?, ?)'
     );
     $stmtSelection = $pdo->prepare(
         'INSERT INTO reponses_selectionnees (id_reponse, id_choix, id_question)
@@ -134,8 +139,28 @@ try {
 
     foreach ($questions as $question) {
         $idQuestion = (int) $question['id_question'];
+        $typeQuestion = $question['type'];
         $points = (float) $question['points'];
         $totalPoints += $points;
+
+        // Question à réponse libre : le texte saisi est enregistré, sans note.
+        if ($typeQuestion === 'libre') {
+            $texteLibre = trim((string) ($reponsesLibres[$idQuestion] ?? ''));
+            $reponseLibre = $texteLibre !== '' ? $texteLibre : null;
+
+            $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, $reponseLibre, 0.0]);
+
+            $correction[] = [
+                'id_question' => $idQuestion,
+                'type_question' => 'libre',
+                'id_choix_selectionne' => 0,
+                'id_choix_correct' => 0,
+                'est_correct' => false,
+                'points_obtenus' => 0.0,
+                'points' => $points,
+            ];
+            continue;
+        }
 
         // Réponse envoyée : un identifiant de choix appartenant bien à cette question.
         $choixChoisi = isset($answers[$idQuestion]) ? (int) $answers[$idQuestion] : 0;
@@ -156,7 +181,7 @@ try {
         $pointsObtenus = $estCorrect ? $points : 0.0;
         $score += $pointsObtenus;
 
-        $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, $pointsObtenus]);
+        $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, null, $pointsObtenus]);
         $idReponse = (int) $pdo->lastInsertId();
 
         if ($choixChoisi > 0) {
@@ -173,6 +198,7 @@ try {
 
         $correction[] = [
             'id_question' => $idQuestion,
+            'type_question' => 'choix_unique',
             'id_choix_selectionne' => $choixChoisi,
             'id_choix_correct' => $bonneReponse,
             'est_correct' => $estCorrect,
@@ -185,6 +211,7 @@ try {
 
     echo json_encode([
         'success' => true,
+        'quiz_type' => $quiz['type'],
         'id_participation' => $idParticipation,
         'numero_tentative' => $numeroTentative,
         'score' => $score,

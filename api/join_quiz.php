@@ -30,7 +30,7 @@ try {
 
     // Seuls les quiz publiés (statut lancé et actifs) sont rejoignables.
     $stmt = $pdo->prepare(
-        "SELECT id_quiz, titre, description, code_acces, tentatives_max
+        "SELECT id_quiz, titre, description, type, code_acces, tentatives_max
          FROM quiz
          WHERE statut = 'lance' AND actif = 1"
     );
@@ -121,6 +121,7 @@ try {
             'id_quiz' => $idQuiz,
             'titre' => $quizTrouve['titre'],
             'description' => $quizTrouve['description'],
+            'type' => $quizTrouve['type'],
             'nb_questions' => count($questions),
         ],
         'questions' => $questions,

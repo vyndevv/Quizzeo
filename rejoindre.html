@@ -188,8 +188,10 @@
         const validateBtn = document.getElementById("join-validate");
 
         let currentQuizId = null;
+        let currentQuizType = "note";
         let currentQuestions = [];
         let answers = {};
+        let reponsesLibres = {};
         let submitting = false;
 
         function setQuizFeedback(message, type) {
@@ -210,8 +212,10 @@
         // Affiche les questions du quiz rejoint.
         function renderQuiz(data) {
             currentQuizId = data.quiz.id_quiz;
+            currentQuizType = data.quiz.type || "note";
             currentQuestions = data.questions;
             answers = {};
+            reponsesLibres = {};
             submitting = false;
 
             document.getElementById("join-quiz-title").textContent = data.quiz.titre;
@@ -244,6 +248,24 @@
                 head.appendChild(num);
                 head.appendChild(title);
                 card.appendChild(head);
+
+                // Question à réponse libre : zone de texte.
+                if (question.type === "libre") {
+                    const zone = document.createElement("textarea");
+                    zone.className = "join-libre";
+                    zone.rows = 3;
+                    zone.maxLength = 1000;
+                    zone.placeholder = "Votre réponse…";
+                    zone.setAttribute("aria-label", "Réponse à la question " + (index + 1));
+                    zone.addEventListener("input", function () {
+                        if (submitting) return;
+                        reponsesLibres[question.id_question] = zone.value;
+                        setQuizFeedback("");
+                    });
+                    card.appendChild(zone);
+                    container.appendChild(card);
+                    return;
+                }
 
                 const list = document.createElement("div");
                 list.className = "join-choices";
@@ -306,6 +328,9 @@
             if (submitting || !currentQuizId) return;
 
             const manquantes = currentQuestions.filter(function (q) {
+                if (q.type === "libre") {
+                    return !(reponsesLibres[q.id_question] || "").trim();
+                }
                 return !answers[q.id_question];
             });
 
@@ -322,7 +347,11 @@
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id_quiz: currentQuizId, answers: answers })
+                body: JSON.stringify({
+                    id_quiz: currentQuizId,
+                    answers: answers,
+                    reponses_libres: reponsesLibres
+                })
             })
                 .then(function (response) {
                     if (response.status === 401) {
@@ -354,6 +383,7 @@
                     try {
                         sessionStorage.setItem("quizzeo_result", JSON.stringify({
                             titre: document.getElementById("join-quiz-title").textContent,
+                            quiz_type: body.quiz_type || currentQuizType,
                             score: body.score,
                             total_points: body.total_points,
                             bonnes: bonnes,

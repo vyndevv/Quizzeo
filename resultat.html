@@ -173,33 +173,47 @@
             const bonnes = Number(result.bonnes) || 0;
             const nbQuestions = Number(result.nb_questions) || 0;
 
-            document.getElementById("result-quiz-title").textContent = result.titre || "Quiz";
-            document.getElementById("result-score").textContent = String(score);
-            document.getElementById("result-score-total").textContent = "/ " + total;
+            const estSondage = result.quiz_type === "sondage";
 
-            const label = document.getElementById("result-score-label");
-            label.textContent = total > 1 ? "points" : "point";
+            document.getElementById("result-quiz-title").textContent = result.titre || "Quiz";
 
             const detail = document.getElementById("result-detail");
-            detail.textContent =
-                bonnes + " / " + nbQuestions + " bonne" +
-                (bonnes > 1 ? "s" : "") + " réponse" +
-                (bonnes > 1 ? "s" : "");
-
             const message = document.getElementById("result-message");
-            const ratio = total > 0 ? score / total : 0;
 
-            if (ratio === 1) {
-                message.textContent = "Parfait, vous avez tout bon !";
-            } else if (ratio >= 0.7) {
-                message.textContent = "Très bon score, bravo !";
-            } else if (ratio >= 0.4) {
-                message.textContent = "Pas mal, vous y étiez presque.";
+            if (estSondage) {
+                // Questionnaire de satisfaction : pas de note, juste un remerciement.
+                document.querySelector(".result-eyebrow").textContent = "Questionnaire terminé";
+                document.querySelector(".result-score").style.display = "none";
+                document.getElementById("result-score-label").style.display = "none";
+                detail.textContent = "Vos réponses ont bien été enregistrées.";
+                message.textContent = "Merci d'avoir répondu à ce questionnaire !";
+                message.classList.add("is-perfect");
             } else {
-                message.textContent = "Ce n'est pas grave, l'important c'est de participer.";
-            }
+                document.getElementById("result-score").textContent = String(score);
+                document.getElementById("result-score-total").textContent = "/ " + total;
 
-            message.classList.toggle("is-perfect", ratio === 1);
+                const label = document.getElementById("result-score-label");
+                label.textContent = total > 1 ? "points" : "point";
+
+                detail.textContent =
+                    bonnes + " / " + nbQuestions + " bonne" +
+                    (bonnes > 1 ? "s" : "") + " réponse" +
+                    (bonnes > 1 ? "s" : "");
+
+                const ratio = total > 0 ? score / total : 0;
+
+                if (ratio === 1) {
+                    message.textContent = "Parfait, vous avez tout bon !";
+                } else if (ratio >= 0.7) {
+                    message.textContent = "Très bon score, bravo !";
+                } else if (ratio >= 0.4) {
+                    message.textContent = "Pas mal, vous y étiez presque.";
+                } else {
+                    message.textContent = "Ce n'est pas grave, l'important c'est de participer.";
+                }
+
+                message.classList.toggle("is-perfect", ratio === 1);
+            }
 
             // Quiz à plusieurs tentatives : proposer de rejouer.
             if (result.peut_rejouer) {

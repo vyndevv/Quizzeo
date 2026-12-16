@@ -23,6 +23,9 @@ if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
 }
 
 $userId = (int) $user['id_utilisateur'];
+$estEcole = $user['role'] === 'ecole';
+// École : quiz noté. Entreprise : questionnaire de satisfaction (non noté).
+$typeQuiz = $estEcole ? 'note' : 'sondage';
 
 $titre = trim((string) ($data['titre'] ?? ''));
 $description = trim((string) ($data['description'] ?? ''));
@@ -63,6 +66,9 @@ $questionsValidees = [];
 foreach ($questions as $question) {
     $enonce = trim((string) ($question['intitule'] ?? ''));
     $propositions = $question['propositions'] ?? null;
+    $typeQuestion = 'choix_unique';
+    $points = 0.0;
+    $choixValides = [];
 
     if ($enonce === '') {
         http_response_code(400);
@@ -70,38 +76,79 @@ foreach ($questions as $question) {
         exit;
     }
 
-    if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Chaque question doit avoir entre 2 et 6 réponses.']);
-        exit;
-    }
-
-    $choixValides = [];
-    $bonnesReponses = 0;
-    foreach ($propositions as $proposition) {
-        $texte = trim((string) ($proposition['texte'] ?? ''));
-        $correcte = !empty($proposition['correcte']);
-
-        if ($texte === '') {
+    if ($estEcole) {
+        // École : QCM noté avec des points et une seule bonne réponse.
+        $pointsBruts = $question['points'] ?? null;
+        if (!is_numeric($pointsBruts) || (float) $pointsBruts < 0.5 || (float) $pointsBruts > 100) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Toutes les réponses doivent être remplies.']);
+            echo json_encode(['success' => false, 'message' => 'Chaque question doit avoir un nombre de points entre 0,5 et 100.']);
+            exit;
+        }
+        $points = round((float) $pointsBruts, 2);
+
+        if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Chaque question doit avoir entre 2 et 6 réponses.']);
             exit;
         }
 
-        if ($correcte) {
-            $bonnesReponses++;
+        $bonnesReponses = 0;
+        foreach ($propositions as $proposition) {
+            $texte = trim((string) ($proposition['texte'] ?? ''));
+            $correcte = !empty($proposition['correcte']);
+
+            if ($texte === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Toutes les réponses doivent être remplies.']);
+                exit;
+            }
+
+            if ($correcte) {
+                $bonnesReponses++;
+            }
+
+            $choixValides[] = ['texte' => $texte, 'correcte' => $correcte];
         }
 
-        $choixValides[] = ['texte' => $texte, 'correcte' => $correcte];
+        if ($bonnesReponses !== 1) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Chaque question doit avoir une seule bonne réponse.']);
+            exit;
+        }
+    } else {
+        // Entreprise : QCM de satisfaction (sans bonne réponse) ou réponse libre.
+        $typeQuestion = (string) ($question['type'] ?? 'choix_unique');
+        if (!in_array($typeQuestion, ['choix_unique', 'libre'], true)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Type de question invalide.']);
+            exit;
+        }
+
+        if ($typeQuestion === 'choix_unique') {
+            if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Chaque question QCM doit avoir entre 2 et 6 réponses.']);
+                exit;
+            }
+
+            foreach ($propositions as $proposition) {
+                $texte = trim((string) ($proposition['texte'] ?? ''));
+                if ($texte === '') {
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'message' => 'Toutes les réponses doivent être remplies.']);
+                    exit;
+                }
+                $choixValides[] = ['texte' => $texte, 'correcte' => false];
+            }
+        }
     }
 
-    if ($bonnesReponses !== 1) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Chaque question doit avoir une seule bonne réponse.']);
-        exit;
-    }
-
-    $questionsValidees[] = ['enonce' => $enonce, 'choix' => $choixValides];
+    $questionsValidees[] = [
+        'enonce' => $enonce,
+        'type' => $typeQuestion,
+        'points' => $points,
+        'choix' => $choixValides,
+    ];
 }
 
 try {
@@ -119,7 +166,7 @@ try {
         $userId,
         $titre,
         $description !== '' ? $description : null,
-        'note',
+        $typeQuiz,
         'brouillon',
         'non_repertorie',
         $codeAcces,
@@ -139,8 +186,8 @@ try {
         $insertQuestion->execute([
             $quizId,
             $question['enonce'],
-            'choix_unique',
-            1,
+            $question['type'],
+            $question['points'],
             $indexQuestion + 1,
         ]);
         $questionId = (int) $pdo->lastInsertId();

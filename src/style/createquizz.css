@@ -438,6 +438,48 @@
     margin-bottom: 26px;
 }
 
+/* Options de question : points (école) ou type (entreprise) */
+
+.question-options {
+    display: grid;
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.question-options.is-single {
+    grid-template-columns: 160px;
+}
+
+.question-options .form-group {
+    margin-bottom: 0;
+}
+
+/* Entreprise : pas de bonne réponse dans un QCM de satisfaction */
+
+.question-card.is-entreprise .correct-answer {
+    display: none;
+}
+
+/* Entreprise : question à réponse libre */
+
+.question-card.is-libre .answers-heading,
+.question-card.is-libre .answers-container,
+.question-card.is-libre .add-answer-btn {
+    display: none;
+}
+
+.libre-note {
+    margin: 0;
+    color: rgba(28, 33, 56, 0.6);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.libre-note[hidden] {
+    display: none;
+}
+
 .answers-heading {
     display: flex;
     flex-direction: column;

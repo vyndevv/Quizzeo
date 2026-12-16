@@ -281,6 +281,26 @@
     color: #a31b30;
 }
 
+.join-libre {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(28, 33, 56, 0.12);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--text-color);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.join-libre:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(250, 205, 80, 0.35);
+}
+
 .join-actions {
     display: flex;
     flex-direction: column;
