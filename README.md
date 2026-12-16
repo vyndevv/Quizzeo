@@ -93,6 +93,18 @@ Renseignez l'hôte, le nom de la base, l'utilisateur et le mot de passe dans `ap
 Pour vérifier la connexion, ouvrez `api/config.php` dans le navigateur ou via PHP :
 la page répond `ok` si la base est joignable.
 
+### 4. Créer le compte administrateur
+
+Le rôle `admin` ne peut pas être créé depuis l'inscription publique. Un seul compte
+administrateur est autorisé. Créez-le en ligne de commande depuis la racine du projet :
+
+```bash
+php scripts/create_admin.php admin@quizzeo.fr 'MotDePasseAdmin123' "Admin" "Quizzeo"
+```
+
+Arguments : `email`, `mot_de_passe` (8 caractères minimum), puis en option `nom` et `prenom`.
+Le script refuse de s'exécuter s'il existe déjà un administrateur ou si l'e-mail est pris.
+
 ## Lancer le projet
 
 Deux serveurs sont nécessaires en développement.
@@ -138,6 +150,7 @@ Quizzeo/
 ├── database/             # Schéma SQL (quizzeo_v3.sql)
 ├── docs/                 # Journal, répartition, aide-mémoire
 ├── public/               # Images, logo, favicon, .htaccess
+├── scripts/              # Scripts CLI (création du compte administrateur)
 ├── src/
 │   ├── components/       # Composants React (Background, CodeSlots, StarBorder)
 │   ├── style/            # Feuilles de style

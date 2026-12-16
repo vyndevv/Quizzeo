@@ -356,6 +356,11 @@
             })
             .then(function (json) {
                 if (!json || !json.user) return;
+                // Un administrateur n'a accès qu'à la page admin.html.
+                if (json.user.role === "admin") {
+                    window.location.replace("admin.html");
+                    return;
+                }
                 renderUser(json.user);
                 loadMyQuizzes();
             })

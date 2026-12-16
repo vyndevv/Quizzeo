@@ -29,7 +29,14 @@
                     window.location.replace("connexion.html");
                     return;
                 }
-                document.documentElement.classList.remove("auth-pending");
+                return res.json().then(function (json) {
+                    // Un administrateur n'a accès qu'à la page admin.html.
+                    if (json && json.user && json.user.role === "admin") {
+                        window.location.replace("admin.html");
+                        return;
+                    }
+                    document.documentElement.classList.remove("auth-pending");
+                });
             })
             .catch(function () {
                 window.location.replace("connexion.html");

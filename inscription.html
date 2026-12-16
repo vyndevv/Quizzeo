@@ -8,6 +8,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lilita+One&family=Montserrat:wght@300;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
     <title>Inscription — Quizzeo</title>
+    <script>
+        // Un administrateur connecté n'a accès qu'à la page admin.html.
+        fetch('/api/me.php', { credentials: 'same-origin' }).then(function (res) {
+            return res.ok ? res.json() : null;
+        }).then(function (json) {
+            if (json && json.user && json.user.role === 'admin') {
+                window.location.replace('admin.html');
+            }
+        }).catch(function () {});
+    </script>
 </head>
 <body>
     <!-- Fond animé monté par React, derrière toute la page. -->

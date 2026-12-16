@@ -22,16 +22,16 @@ Légende : `[x]` déjà fait · `[ ]` à faire
 
 ## 2. Rôle Administrateur
 
-- [ ] Créer la page d'administration (ex. `admin.html`) et son API (`api/admin.php`)
-- [ ] Page par défaut à la connexion de l'admin : visualisation des données
-- [ ] Afficher la liste des utilisateurs créés (nom, prénom, e-mail, rôle, actif, date de création)
-- [ ] Afficher la liste des quiz créés (titre, propriétaire, statut, actif)
-- [ ] (Optionnel) Afficher la liste des utilisateurs connectés (colonne `derniere_connexion`)
-- [ ] Action « Activer / Désactiver » un compte utilisateur
-- [ ] Action « Activer / Désactiver » un quiz
-- [ ] Limiter le compte admin à ces deux actions (pas de création ni de modification de quiz)
+- [x] Créer la page d'administration (ex. `admin.html`) et son API (`api/admin.php`)
+- [x] Page par défaut à la connexion de l'admin : visualisation des données
+- [x] Afficher la liste des utilisateurs créés (nom, prénom, e-mail, rôle, actif, date de création)
+- [x] Afficher la liste des quiz créés (titre, propriétaire, statut, actif)
+- [x] (Optionnel) Afficher la liste des utilisateurs connectés (colonne `derniere_connexion`)
+- [x] Action « Activer / Désactiver » un compte utilisateur
+- [x] Action « Activer / Désactiver » un quiz
+- [x] Limiter le compte admin à ces deux actions (pas de création ni de modification de quiz)
 - [ ] Un quiz désactivé reste visible par son propriétaire (école / entreprise) avec la mention « Désactivé »
-- [ ] Un quiz désactivé est indisponible pour les participants : bloquer `join_quiz.php`, `quiz_by_id.php` et `submit_quiz.php`
+- [x] Un quiz désactivé est indisponible pour les participants : bloquer `join_quiz.php`, `quiz_by_id.php` et `submit_quiz.php`
 - [ ] Ajouter l'état « actif / désactivé » dans `api/my_quizzes.php` et sur le dashboard du propriétaire
 
 ## 3. Rôle École (questionnaires notés)
