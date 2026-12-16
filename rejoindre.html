@@ -402,6 +402,40 @@
                     joinSubmit.disabled = false;
                 });
         });
+
+        // Lien de partage : /quiz/5 ou /quizz/id-5 (ou ?id=5).
+        // Le code du quiz est récupéré puis le formulaire est envoyé tout seul.
+        var idPartage = new URLSearchParams(window.location.search).get("id");
+        if (!idPartage) {
+            var matchLien = window.location.pathname.match(/\/qui?zz\/(?:id-)?(\d+)\/?$/);
+            if (matchLien) idPartage = matchLien[1];
+        }
+
+        if (idPartage) {
+            fetch("/api/quiz_by_id.php?id=" + encodeURIComponent(idPartage), {
+                credentials: "same-origin"
+            })
+                .then(function (response) {
+                    return response.json()
+                        .catch(function () {
+                            return { success: false, message: "Impossible de charger le quiz." };
+                        })
+                        .then(function (body) {
+                            return { ok: response.ok, body: body };
+                        });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.body.success) {
+                        setJoinFeedback(result.body.message || "Ce quiz n'est plus disponible.", "error");
+                        return;
+                    }
+                    codeInput.value = result.body.quiz.code;
+                    joinForm.requestSubmit();
+                })
+                .catch(function () {
+                    setJoinFeedback("Impossible de contacter le serveur.", "error");
+                });
+        }
     </script>
 
     <script type="module" src="/src/main.jsx"></script>

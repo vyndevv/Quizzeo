@@ -250,6 +250,24 @@
         <p class="auth-note">Vos quiz et vos résultats restent liés à votre compte Quizzeo.</p>
     </main>
 
+    <!-- Fenêtre de partage d'un quiz (QR code, lien, code). -->
+    <div class="share-modal" id="share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="share-backdrop" data-share-close></div>
+        <div class="share-box">
+            <button type="button" class="share-close" data-share-close aria-label="Fermer">×</button>
+            <h2 class="share-title" id="share-title">Partager le quiz</h2>
+            <p class="share-quiz-name" id="share-quiz-name"></p>
+            <img class="share-qr" id="share-qr" alt="QR code pour rejoindre le quiz" width="220" height="220">
+            <p class="share-label">Lien pour rejoindre</p>
+            <div class="share-link-row">
+                <input class="share-link" id="share-link" type="text" readonly aria-label="Lien du quiz">
+                <button type="button" class="account-quiz-action" id="share-copy">Copier</button>
+            </div>
+            <p class="share-label">Code du quiz</p>
+            <p class="share-code" id="share-code"></p>
+        </div>
+    </div>
+
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
@@ -487,6 +505,18 @@
                             side.appendChild(action);
                         }
 
+                        // Bouton pour partager un quiz publié.
+                        if (quiz.statut === "lance" && quiz.code) {
+                            var partager = document.createElement("button");
+                            partager.type = "button";
+                            partager.className = "account-quiz-action";
+                            partager.textContent = "Partager";
+                            partager.addEventListener("click", function () {
+                                openShare(quiz);
+                            });
+                            side.appendChild(partager);
+                        }
+
                         // Bouton pour supprimer un quiz terminé.
                         if (quiz.statut === "termine") {
                             var supprimer = document.createElement("button");
@@ -514,6 +544,50 @@
                     list.appendChild(error);
                 });
         }
+
+        // Fenêtre de partage : QR code, lien et code du quiz.
+        var shareModal = document.getElementById("share-modal");
+        var shareQr = document.getElementById("share-qr");
+        var shareLink = document.getElementById("share-link");
+        var shareCode = document.getElementById("share-code");
+        var shareCopy = document.getElementById("share-copy");
+
+        function openShare(quiz) {
+            var url = window.location.origin + "/quiz/" + quiz.id_quiz;
+            document.getElementById("share-title").textContent = "Partager le quiz";
+            document.getElementById("share-quiz-name").textContent = quiz.titre;
+            shareQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
+            shareLink.value = url;
+            shareCode.textContent = quiz.code;
+            shareCopy.textContent = "Copier";
+            shareModal.hidden = false;
+        }
+
+        function closeShare() {
+            shareModal.hidden = true;
+        }
+
+        document.querySelectorAll("[data-share-close]").forEach(function (el) {
+            el.addEventListener("click", closeShare);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !shareModal.hidden) closeShare();
+        });
+
+        shareCopy.addEventListener("click", function () {
+            function copied() {
+                shareCopy.textContent = "Copié !";
+                setTimeout(function () { shareCopy.textContent = "Copier"; }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareLink.value).then(copied);
+            } else {
+                shareLink.select();
+                document.execCommand("copy");
+                copied();
+            }
+        });
 
         // Ferme tous les panneaux de formulaire.
         var panelButtons = document.querySelectorAll(".account-action");

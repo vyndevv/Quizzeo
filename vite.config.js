@@ -2,8 +2,31 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
+// Réécrit /quiz/5 (ou /quizz/id-5) vers la page de participation.
+function quizRoute() {
+  const rewrite = (req) => {
+    const match = req.url && req.url.match(/^\/(?:quiz|quizz)\/(?:id-)?(\d+)\/?(\?.*)?$/);
+    if (match) req.url = '/rejoindre.html?id=' + match[1];
+  };
+  return {
+    name: 'quiz-route',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        rewrite(req);
+        next();
+      });
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), quizRoute()],
   server: {
     // En développement, les appels /api sont transmis au serveur PHP
     // lancé avec : php -S 127.0.0.1:8000 -t .
