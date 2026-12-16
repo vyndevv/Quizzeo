@@ -16,9 +16,9 @@ Légende : `[x]` déjà fait · `[ ]` à faire
 - [x] Protéger `index.html` : un visiteur non connecté doit être redirigé vers `connexion.html` (le cahier demande la connexion pour « la moindre page »)
 - [x] Refuser la connexion d'un compte désactivé (`actif = 0`) et afficher un message de rejet clair
 - [x] Vérifier le compte actif à chaque requête API (et non seulement à la connexion) ; détruire la session si le compte est désactivé
-- [ ] Créer le compte administrateur unique (`role = 'admin'`) : procédure documentée ou requête SQL d'initialisation
-- [ ] Rediriger après connexion selon le rôle : admin → page admin, école / entreprise → dashboard, utilisateur → dashboard
-- [ ] Ne plus renvoyer systématiquement vers `compte.html` après connexion
+- [x] Créer le compte administrateur unique (`role = 'admin'`) : procédure documentée ou requête SQL d'initialisation
+- [x] Rediriger après connexion selon le rôle : admin → page admin, école / entreprise → dashboard, utilisateur → dashboard
+- [x] Ne plus renvoyer systématiquement vers `compte.html` après connexion
 
 ## 2. Rôle Administrateur
 
