@@ -20,8 +20,8 @@ body {
 
 /* --- NAVBAR PRINCIPALE --- */
 .quizzeo-nav {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     height: 76px;
     padding: 0 5%;
@@ -42,8 +42,10 @@ body {
     isolation: isolate;
     display: flex;
     align-items: center;
+    justify-self: start;
     padding: 0 10px;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* Halo derrière le logo : un vrai dégradé violet (30 %), rouge (40 %), jaune (30 %). */
@@ -64,11 +66,7 @@ body {
     filter: blur(20px);
     opacity: 0.5;
     z-index: -1;
-    transition: opacity 0.25s ease;
-}
-
-.left-section-nav:hover::before {
-    opacity: 0.7;
+    pointer-events: none;
 }
 
 /* Logo seul dans la navbar. */
@@ -83,9 +81,14 @@ body {
 }
 
 /* --- SECTION MILIEU (LIENS) --- */
+.mid-section-nav {
+    justify-self: center;
+}
+
 .mid-section-nav ul {
     display: flex;
     align-items: center;
+    justify-content: center;
     list-style: none;
     gap: 34px;
 }
@@ -134,11 +137,14 @@ body {
     transform: scaleX(1);
 }
 
-/* --- SECTION DROITE (BOUTON) --- */
+/* --- SECTION DROITE (BOUTONS) --- */
 .right-section-nav {
     display: flex;
     align-items: center;
+    justify-self: end;
+    gap: 12px;
 }
+
 
 /* Le composant StarBorder gère le fond, la bordure et le rayon ; on ne redéfinit
    ici que la typo et le padding, avec une spécificité supérieure à .star-border. */
@@ -1667,6 +1673,7 @@ body {
         padding: 8px 16px;
         font-size: 13px;
     }
+
 
     .hero {
         grid-template-columns: 1fr;
