@@ -288,22 +288,32 @@
             const addQuestionBtn = document.getElementById("add-question");
             const quizForm = document.getElementById("quiz-form");
             const feedback = document.getElementById("form-feedback");
+            const submitBtn = quizForm.querySelector(".submit-btn");
+            const editId = Number(new URLSearchParams(window.location.search).get("id") || 0);
+            const isEdit = editId > 0;
 
-            // Textes adaptés au rôle.
+            // Textes adaptés au rôle et au mode (création ou modification).
             const intro = document.querySelector(".create-intro");
             const questionsSub = document.getElementById("questions-sub");
+            if (isEdit) {
+                document.title = "Modifier un quiz — Quizzeo";
+                document.querySelector(".create-heading h1").innerHTML = 'Modifiez votre <span>quiz.</span>';
+                submitBtn.innerHTML = 'Enregistrer les modifications <span>→</span>';
+                const cancelBtn = quizForm.querySelector(".cancel-btn");
+                if (cancelBtn) cancelBtn.href = "dashboard.html";
+            }
             if (isEcole) {
-                intro.textContent = "Créez un questionnaire noté : des questions QCM avec des points et une bonne réponse.";
+                intro.textContent = (isEdit ? "Modifiez" : "Créez") + " un questionnaire noté : des questions QCM avec des points et une bonne réponse.";
                 questionsSub.textContent = "Ajoutez les questions QCM, leurs points et la bonne réponse.";
             } else {
-                intro.textContent = "Créez un questionnaire de satisfaction : des questions QCM ou à réponse libre.";
+                intro.textContent = (isEdit ? "Modifiez" : "Créez") + " un questionnaire de satisfaction : des questions QCM ou à réponse libre.";
                 questionsSub.textContent = "Ajoutez des questions QCM ou des questions à réponse libre.";
             }
 
             let questionCount = 0;
 
-            // Création d'une nouvelle question.
-            function addQuestion() {
+            // Création d'une nouvelle question (ou chargement d'une question existante).
+            function addQuestion(question) {
                 questionCount++;
 
                 const questionCard = document.createElement("article");
@@ -395,10 +405,28 @@
                 questionsContainer.appendChild(questionCard);
 
                 const answersContainer = questionCard.querySelector(".answers-container");
+                const typeSelect = questionCard.querySelector(".question-type-select");
 
-                // Ajout de deux réponses par défaut.
-                addAnswer(answersContainer);
-                addAnswer(answersContainer);
+                if (question) {
+                    // Question existante : préremplir les champs.
+                    questionCard.querySelector(".question-title").value = question.enonce || "";
+
+                    if (isEcole) {
+                        const pointsInput = questionCard.querySelector(".question-points-input");
+                        if (pointsInput) pointsInput.value = question.points;
+                    } else if (typeSelect) {
+                        typeSelect.value = question.type === "libre" ? "libre" : "choix_unique";
+                        typeSelect.dispatchEvent(new Event("change"));
+                    }
+
+                    (question.propositions || []).forEach(function (proposition) {
+                        addAnswer(answersContainer, proposition);
+                    });
+                } else {
+                    // Ajout de deux réponses par défaut.
+                    addAnswer(answersContainer);
+                    addAnswer(answersContainer);
+                }
 
                 // Ajouter une proposition.
                 questionCard.querySelector(".add-answer-btn")
@@ -419,7 +447,6 @@
                     });
 
                 // Entreprise : bascule entre QCM et réponse libre.
-                const typeSelect = questionCard.querySelector(".question-type-select");
                 if (typeSelect) {
                     typeSelect.addEventListener("change", function () {
                         const isLibre = typeSelect.value === "libre";
@@ -438,8 +465,11 @@
             }
 
             // Création d'une proposition de réponse.
-            function addAnswer(container) {
+            function addAnswer(container, data) {
                 const answerCount = container.children.length + 1;
+                const checked = data
+                    ? (data.correcte ? "checked" : "")
+                    : (answerCount === 1 ? "checked" : "");
 
                 const answer = document.createElement("div");
                 answer.className = "answer-item";
@@ -450,7 +480,7 @@
                             type="radio"
                             class="correct-radio"
                             name="correct-${questionCount}"
-                            ${answerCount === 1 ? "checked" : ""}
+                            ${checked}
                             aria-label="Définir cette proposition comme bonne réponse"
                         >
                         <span></span>
@@ -473,6 +503,10 @@
                 `;
 
                 container.appendChild(answer);
+
+                if (data && typeof data.texte === "string") {
+                    answer.querySelector(".answer-input").value = data.texte;
+                }
 
                 answer.querySelector(".delete-answer")
                     .addEventListener("click", function () {
@@ -511,9 +545,6 @@
                 });
             }
 
-            // Première question automatique.
-            addQuestion();
-
             // Bouton ajouter une question.
             addQuestionBtn.addEventListener("click", function () {
                 addQuestion();
@@ -528,6 +559,60 @@
                 attemptsContainer.hidden = !this.checked;
                 attemptsLimit.required = this.checked;
             });
+
+            // Modification : charge le quiz et ses questions existantes.
+            if (isEdit) {
+                submitBtn.disabled = true;
+                fetch("/api/quiz_edit.php?id_quiz=" + encodeURIComponent(editId), { credentials: "same-origin" })
+                    .then(function (response) {
+                        return response.json()
+                            .catch(function () {
+                                return { success: false, message: "Erreur serveur, veuillez réessayer." };
+                            })
+                            .then(function (body) {
+                                return { ok: response.ok, body: body };
+                            });
+                    })
+                    .then(function (result) {
+                        if (!result.ok || !result.body.success) {
+                            feedback.textContent = result.body.message || "Impossible de charger le quiz.";
+                            feedback.className = "feedback-error";
+                            return;
+                        }
+
+                        if (!result.body.editable) {
+                            feedback.textContent = result.body.message || "Ce quiz ne peut plus être modifié.";
+                            feedback.className = "feedback-error";
+                            return;
+                        }
+
+                        const quiz = result.body.quiz;
+                        document.getElementById("quiz-title").value = quiz.titre || "";
+                        document.getElementById("quiz-description").value = quiz.description || "";
+
+                        if (quiz.tentatives_max > 1) {
+                            multipleAttempts.checked = true;
+                            attemptsContainer.hidden = false;
+                            attemptsLimit.value = quiz.tentatives_max;
+                        }
+
+                        document.getElementById("no-code").checked = !!quiz.sans_code;
+
+                        (quiz.questions || []).forEach(function (q) {
+                            addQuestion(q);
+                        });
+                        if ((quiz.questions || []).length === 0) addQuestion();
+
+                        submitBtn.disabled = false;
+                    })
+                    .catch(function () {
+                        feedback.textContent = "Impossible de contacter le serveur.";
+                        feedback.className = "feedback-error";
+                    });
+            } else {
+                // Première question automatique en création.
+                addQuestion();
+            }
 
             // Soumission du formulaire.
             quizForm.addEventListener("submit", function (event) {
@@ -554,6 +639,8 @@
                     sans_code: document.getElementById("no-code").checked,
                     questions: []
                 };
+
+                if (isEdit) quizData.id_quiz = editId;
 
                 let valid = true;
 
@@ -634,10 +721,9 @@
 
                 if (!quizForm.reportValidity()) return;
 
-                const submitBtn = quizForm.querySelector(".submit-btn");
                 submitBtn.disabled = true;
 
-                fetch("/api/create_quiz.php", {
+                fetch(isEdit ? "/api/update_quiz.php" : "/api/create_quiz.php", {
                     method: "POST",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/json" },
@@ -654,13 +740,19 @@
                     })
                     .then(function (result) {
                         if (!result.ok || !result.body.success) {
-                            feedback.textContent = result.body.message || "Erreur lors de la création du quiz.";
+                            feedback.textContent = result.body.message || (isEdit ? "Erreur lors de la modification du quiz." : "Erreur lors de la création du quiz.");
                             feedback.className = "feedback-error";
                             return;
                         }
 
-                        feedback.textContent = "Quiz créé avec succès !";
+                        feedback.textContent = result.body.message || (isEdit ? "Quiz modifié avec succès !" : "Quiz créé avec succès !");
                         feedback.className = "feedback-success";
+
+                        if (isEdit) {
+                            setTimeout(function () {
+                                window.location.href = "dashboard.html";
+                            }, 800);
+                        }
                     })
                     .catch(function () {
                         feedback.textContent = "Impossible de contacter le serveur.";

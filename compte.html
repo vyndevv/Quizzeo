@@ -520,6 +520,15 @@
                             side.appendChild(desactive);
                         }
 
+                        // Un quiz non terminé et sans participation peut être modifié.
+                        if (quiz.statut !== "termine" && (quiz.nb_reponses || 0) === 0) {
+                            var modifier = document.createElement("a");
+                            modifier.className = "account-quiz-action";
+                            modifier.href = "createquizz.html?id=" + quiz.id_quiz;
+                            modifier.textContent = "Modifier";
+                            side.appendChild(modifier);
+                        }
+
                         // Bouton pour passer au statut suivant : brouillon → lancé → terminé.
                         var prochain = NEXT_STATUT[quiz.statut];
                         if (prochain) {

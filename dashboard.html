@@ -352,6 +352,13 @@
                     side.appendChild(resultats);
                 }
 
+                // Un quiz non terminé et sans participation peut être modifié.
+                if (quiz.statut !== "termine" && (quiz.nb_reponses || 0) === 0) {
+                    var modifier = make("a", "account-quiz-action", "Modifier");
+                    modifier.href = "createquizz.html?id=" + quiz.id_quiz;
+                    side.appendChild(modifier);
+                }
+
                 var prochain = NEXT_STATUT[quiz.statut];
                 if (prochain) {
                     var action = make("button", "account-quiz-action", prochain.label);

@@ -1,0 +1,113 @@
+<?php
+
+// Validation commune du contenu d'un quiz (création et modification).
+// Retourne les données normalisées ou lève InvalidArgumentException avec un message lisible.
+
+function validerQuiz(array $data, bool $estEcole): array
+{
+    $titre = trim((string) ($data['titre'] ?? ''));
+    $description = trim((string) ($data['description'] ?? ''));
+    $tentativesMultiples = !empty($data['tentatives_multiples']);
+    $limiteTentatives = (int) ($data['limite_tentatives'] ?? 1);
+    $sansCode = !empty($data['sans_code']);
+    $questions = $data['questions'] ?? null;
+
+    if ($titre === '') {
+        throw new InvalidArgumentException('Le titre du quiz est obligatoire.');
+    }
+
+    if (mb_strlen($titre) > 255) {
+        throw new InvalidArgumentException('Le titre du quiz est trop long.');
+    }
+
+    if (!is_array($questions) || count($questions) === 0) {
+        throw new InvalidArgumentException('Ajoutez au moins une question.');
+    }
+
+    // tentatives_max : 1 par défaut, nombre choisi si tentatives multiples, sinon 1.
+    $tentativesMax = $tentativesMultiples ? $limiteTentatives : 1;
+    if ($tentativesMax < 1 || $tentativesMax > 20) {
+        throw new InvalidArgumentException('Le nombre de tentatives est invalide.');
+    }
+
+    $questionsValidees = [];
+    foreach ($questions as $question) {
+        $enonce = trim((string) ($question['intitule'] ?? ''));
+        $propositions = $question['propositions'] ?? null;
+        $typeQuestion = 'choix_unique';
+        $points = 0.0;
+        $choixValides = [];
+
+        if ($enonce === '') {
+            throw new InvalidArgumentException('Chaque question doit avoir un intitulé.');
+        }
+
+        if ($estEcole) {
+            // École : QCM noté avec des points et une seule bonne réponse.
+            $pointsBruts = $question['points'] ?? null;
+            if (!is_numeric($pointsBruts) || (float) $pointsBruts < 0.5 || (float) $pointsBruts > 100) {
+                throw new InvalidArgumentException('Chaque question doit avoir un nombre de points entre 0,5 et 100.');
+            }
+            $points = round((float) $pointsBruts, 2);
+
+            if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
+                throw new InvalidArgumentException('Chaque question doit avoir entre 2 et 6 réponses.');
+            }
+
+            $bonnesReponses = 0;
+            foreach ($propositions as $proposition) {
+                $texte = trim((string) ($proposition['texte'] ?? ''));
+                $correcte = !empty($proposition['correcte']);
+
+                if ($texte === '') {
+                    throw new InvalidArgumentException('Toutes les réponses doivent être remplies.');
+                }
+
+                if ($correcte) {
+                    $bonnesReponses++;
+                }
+
+                $choixValides[] = ['texte' => $texte, 'correcte' => $correcte];
+            }
+
+            if ($bonnesReponses !== 1) {
+                throw new InvalidArgumentException('Chaque question doit avoir une seule bonne réponse.');
+            }
+        } else {
+            // Entreprise : QCM de satisfaction (sans bonne réponse) ou réponse libre.
+            $typeQuestion = (string) ($question['type'] ?? 'choix_unique');
+            if (!in_array($typeQuestion, ['choix_unique', 'libre'], true)) {
+                throw new InvalidArgumentException('Type de question invalide.');
+            }
+
+            if ($typeQuestion === 'choix_unique') {
+                if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
+                    throw new InvalidArgumentException('Chaque question QCM doit avoir entre 2 et 6 réponses.');
+                }
+
+                foreach ($propositions as $proposition) {
+                    $texte = trim((string) ($proposition['texte'] ?? ''));
+                    if ($texte === '') {
+                        throw new InvalidArgumentException('Toutes les réponses doivent être remplies.');
+                    }
+                    $choixValides[] = ['texte' => $texte, 'correcte' => false];
+                }
+            }
+        }
+
+        $questionsValidees[] = [
+            'enonce' => $enonce,
+            'type' => $typeQuestion,
+            'points' => $points,
+            'choix' => $choixValides,
+        ];
+    }
+
+    return [
+        'titre' => $titre,
+        'description' => $description !== '' ? $description : null,
+        'tentatives_max' => $tentativesMax,
+        'sans_code' => $sansCode ? 1 : 0,
+        'questions' => $questionsValidees,
+    ];
+}

@@ -463,6 +463,12 @@ body {
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
+a.account-quiz-action {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
 .account-quiz-action:hover {
     background: rgba(250, 205, 80, 0.26);
     border-color: rgba(250, 205, 80, 0.8);
