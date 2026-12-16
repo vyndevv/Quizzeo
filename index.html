@@ -20,6 +20,15 @@
             // Un administrateur n'a accès qu'à la page admin.html.
             if (json && json.user && json.user.role === 'admin') {
                 window.location.replace('admin.html');
+                return;
+            }
+            if (json && json.user && json.user.role === 'utilisateur') {
+                window.addEventListener('DOMContentLoaded', function () {
+                    document.querySelectorAll('a[href="createquizz.html"]').forEach(function (a) {
+                        var li = a.closest('li');
+                        if (li) li.remove(); else a.remove();
+                    });
+                });
             }
         }).catch(function () {
             window.location.replace('connexion.html');
@@ -40,6 +49,7 @@
             <div class="mid-section-nav">
                 <ul>
                     <li><a href="/" class="active">Accueil</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
                     <li><a href="createquizz.html">Créer un quiz</a></li>
                     <li><a href="rejoindre.html">Rejoindre un quiz</a></li>
                 </ul>

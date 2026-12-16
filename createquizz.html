@@ -35,6 +35,11 @@
                         window.location.replace("admin.html");
                         return;
                     }
+                    // Un utilisateur répond aux questionnaires et ne crée pas de quiz.
+                    if (json && json.user && json.user.role === "utilisateur") {
+                        window.location.replace("dashboard.html");
+                        return;
+                    }
                     document.documentElement.classList.remove("auth-pending");
                 });
             })
@@ -59,6 +64,7 @@
             <div class="mid-section-nav">
                 <ul>
                     <li><a href="/">Accueil</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
                     <li><a href="createquizz.html" class="active">Créer un quiz</a></li>
                     <li><a href="rejoindre.html">Rejoindre un quiz</a></li>
                 </ul>

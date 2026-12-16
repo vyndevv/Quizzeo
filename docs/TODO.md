@@ -36,38 +36,38 @@ Légende : `[x]` déjà fait · `[ ]` à faire
 
 ## 3. Rôle École (questionnaires notés)
 
-- [ ] Dashboard spécifique au rôle école, affiché par défaut après connexion
-- [ ] Afficher pour chaque quiz : statut (en cours d'écriture / lancé / terminé) et nombre de réponses
-- [ ] Bouton « Créer un quiz » qui mène au formulaire de création
+- [x] Dashboard spécifique au rôle école, affiché par défaut après connexion
+- [x] Afficher pour chaque quiz : statut (en cours d'écriture / lancé / terminé) et nombre de réponses
+- [x] Bouton « Créer un quiz » qui mène au formulaire de création
 - [ ] Formulaire de création : lister les questions existantes et leurs réponses associées
 - [ ] Permettre de saisir le nombre de points par question (actuellement `points` vaut toujours 1 dans `api/create_quiz.php`)
 - [ ] Permettre d'indiquer la bonne réponse pour la correction automatique (déjà géré pour les QCM à choix unique)
-- [ ] Pour un quiz « terminé » : afficher le nom des participants et la note obtenue par chaque élève
-- [ ] Créer l'API de résultats propriétaire (liste des participations avec nom, prénom, note /20, date)
-- [ ] Créer la page ou la fenêtre d'affichage des résultats d'un quiz terminé
+- [x] Pour un quiz « terminé » : afficher le nom des participants et la note obtenue par chaque élève
+- [x] Créer l'API de résultats propriétaire (liste des participations avec nom, prénom, note /20, date)
+- [x] Créer la page ou la fenêtre d'affichage des résultats d'un quiz terminé
 - [ ] Type de quiz « noté » par défaut pour le rôle école
 
 ## 4. Rôle Entreprise (questionnaires de satisfaction)
 
-- [ ] Dashboard spécifique au rôle entreprise, affiché par défaut après connexion
-- [ ] Afficher pour chaque quiz : statut (en cours d'écriture / lancé / terminé) et nombre de réponses
-- [ ] Bouton « Créer un quiz » qui mène au formulaire de création
+- [x] Dashboard spécifique au rôle entreprise, affiché par défaut après connexion
+- [x] Afficher pour chaque quiz : statut (en cours d'écriture / lancé / terminé) et nombre de réponses
+- [x] Bouton « Créer un quiz » qui mène au formulaire de création
 - [ ] Formulaire de création : lister les questions existantes et leurs réponses associées
 - [ ] Gérer les questions au format QCM
 - [ ] Gérer les questions au format réponse libre (`type = 'libre'` existe en base mais n'est ni saisi ni corrigé)
-- [ ] Pour un quiz « terminé » : afficher le nom des participants et le pourcentage par réponse pour les QCM
-- [ ] Afficher les réponses libres collectées pour un quiz terminé
-- [ ] Créer l'API de statistiques propriétaire (répartition en pourcentage des choix par question)
-- [ ] Créer la page ou la fenêtre d'affichage des résultats d'un quiz terminé
+- [x] Pour un quiz « terminé » : afficher le nom des participants et le pourcentage par réponse pour les QCM
+- [x] Afficher les réponses libres collectées pour un quiz terminé
+- [x] Créer l'API de statistiques propriétaire (répartition en pourcentage des choix par question)
+- [x] Créer la page ou la fenêtre d'affichage des résultats d'un quiz terminé
 - [ ] Prévoir le type de quiz « sondage » (non noté) pour les questionnaires de satisfaction
 
 ## 5. Rôle Utilisateur
 
-- [ ] Dashboard par défaut après connexion : liste des questionnaires auxquels l'utilisateur a déjà répondu (avec résultat / note si quiz noté)
-- [ ] Créer l'API des participations de l'utilisateur connecté (quiz, date, score, note)
+- [x] Dashboard par défaut après connexion : liste des questionnaires auxquels l'utilisateur a déjà répondu (avec résultat / note si quiz noté)
+- [x] Créer l'API des participations de l'utilisateur connecté (quiz, date, score, note)
 - [ ] Page de gestion de profil : modifier nom, prénom, e-mail et mot de passe (déjà présent dans `compte.html`, à conserver / vérifier pour ce rôle)
 - [x] Accès aux quiz par lien direct (`/quiz/<id>`), code à 6 chiffres et QR code
-- [ ] Masquer ou adapter les actions « Mes quiz » / « Créer un quiz » pour le rôle utilisateur (il « répond simplement aux questionnaires »)
+- [x] Masquer ou adapter les actions « Mes quiz » / « Créer un quiz » pour le rôle utilisateur (il « répond simplement aux questionnaires »)
 
 ## 6. Création et participation aux quiz
 

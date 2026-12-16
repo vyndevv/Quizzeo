@@ -18,8 +18,13 @@ $userId = (int) $user['id_utilisateur'];
 try {
     $pdo = getDatabase();
     $stmt = $pdo->prepare(
-        'SELECT q.id_quiz, q.titre, q.description, q.statut, q.actif, q.visibilite, q.code_acces, q.sans_code, q.date_creation,
-                (SELECT COUNT(*) FROM questions qs WHERE qs.id_quiz = q.id_quiz) AS nb_questions
+        'SELECT q.id_quiz, q.titre, q.description, q.type, q.statut, q.actif, q.visibilite, q.code_acces,
+                q.sans_code, q.date_creation,
+                (SELECT COUNT(*) FROM questions qs WHERE qs.id_quiz = q.id_quiz) AS nb_questions,
+                (SELECT COUNT(*) FROM participations p
+                  WHERE p.id_quiz = q.id_quiz AND p.statut IN (\'soumis\', \'corrige\')) AS nb_reponses,
+                (SELECT COUNT(DISTINCT p.id_utilisateur) FROM participations p
+                  WHERE p.id_quiz = q.id_quiz AND p.statut IN (\'soumis\', \'corrige\')) AS nb_participants
          FROM quiz q
          WHERE q.id_createur = ?
          ORDER BY q.date_creation DESC'
@@ -32,11 +37,14 @@ try {
             'id_quiz' => (int) $row['id_quiz'],
             'titre' => $row['titre'],
             'description' => $row['description'],
+            'type' => $row['type'],
             'statut' => $row['statut'],
             'actif' => (int) $row['actif'] === 1,
             'visibilite' => $row['visibilite'],
             'date_creation' => $row['date_creation'],
             'nb_questions' => (int) $row['nb_questions'],
+            'nb_reponses' => (int) $row['nb_reponses'],
+            'nb_participants' => (int) $row['nb_participants'],
             'sans_code' => (int) $row['sans_code'] === 1,
             'code' => $row['statut'] === 'lance' ? quizCodeFromAccess($row['code_acces']) : null,
         ];
