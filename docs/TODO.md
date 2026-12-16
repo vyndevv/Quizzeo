@@ -30,9 +30,9 @@ Légende : `[x]` déjà fait · `[ ]` à faire
 - [x] Action « Activer / Désactiver » un compte utilisateur
 - [x] Action « Activer / Désactiver » un quiz
 - [x] Limiter le compte admin à ces deux actions (pas de création ni de modification de quiz)
-- [ ] Un quiz désactivé reste visible par son propriétaire (école / entreprise) avec la mention « Désactivé »
+- [x] Un quiz désactivé reste visible par son propriétaire (école / entreprise) avec la mention « Désactivé »
 - [x] Un quiz désactivé est indisponible pour les participants : bloquer `join_quiz.php`, `quiz_by_id.php` et `submit_quiz.php`
-- [ ] Ajouter l'état « actif / désactivé » dans `api/my_quizzes.php` et sur le dashboard du propriétaire
+- [x] Ajouter l'état « actif / désactivé » dans `api/my_quizzes.php` et sur le dashboard du propriétaire
 
 ## 3. Rôle École (questionnaires notés)
 

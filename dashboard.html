@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lilita+One&family=Montserrat:wght@300;700;800&family=Oswald:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <title>Tableau de bord — Quizzeo</title>
+    <script>
+        // Accès réservé aux utilisateurs connectés.
+        document.documentElement.classList.add("auth-pending");
+
+        fetch("/api/me.php", { credentials: "same-origin" })
+            .then(function (res) {
+                if (!res.ok) {
+                    window.location.replace("connexion.html");
+                    return;
+                }
+                return res.json().then(function (json) {
+                    // Un administrateur n'a accès qu'à la page admin.html.
+                    if (json && json.user && json.user.role === "admin") {
+                        window.location.replace("admin.html");
+                        return;
+                    }
+                    // Le rôle utilisateur n'a pas de tableau de bord propriétaire.
+                    if (json && json.user && json.user.role === "utilisateur") {
+                        window.location.replace("compte.html");
+                        return;
+                    }
+                    document.documentElement.classList.remove("auth-pending");
+                });
+            })
+            .catch(function () {
+                window.location.replace("connexion.html");
+            });
+    </script>
+</head>
+<body>
+    <!-- Fond animé monté par React, derrière toute la page. -->
+    <div id="background"></div>
+
+    <header>
+        <nav class="quizzeo-nav">
+            <a href="/" class="left-section-nav">
+                <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="nav-img">
+            </a>
+
+            <div class="mid-section-nav">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                    <li><a href="rejoindre.html">Rejoindre un quiz</a></li>
+                    <li><a href="compte.html">Mon compte</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth account">
+        <section class="auth-card account-quizzes-card" aria-labelledby="dashboard-quizzes-title">
+            <div class="account-quizzes-head">
+                <h2 class="account-quizzes-title" id="dashboard-quizzes-title">Mes quiz</h2>
+                <span class="account-quizzes-count" id="dashboard-quizzes-count"></span>
+            </div>
+            <p class="auth-feedback" id="dashboard-feedback" role="status" aria-live="polite"></p>
+            <div class="account-quizzes-list" id="dashboard-quizzes-list">
+                <p class="account-quizzes-empty">Chargement de vos quiz…</p>
+            </div>
+            <div class="account-actions">
+                <a href="createquizz.html" class="account-action">Créer un quiz</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fenêtre de partage d'un quiz (QR code, lien, code). -->
+    <div class="share-modal" id="share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div class="share-backdrop" data-share-close></div>
+        <div class="share-box">
+            <button type="button" class="share-close" data-share-close aria-label="Fermer">×</button>
+            <h2 class="share-title" id="share-title">Partager le quiz</h2>
+            <p class="share-quiz-name" id="share-quiz-name"></p>
+            <img class="share-qr" id="share-qr" alt="QR code pour rejoindre le quiz" width="220" height="220">
+            <p class="share-label">Lien pour rejoindre</p>
+            <div class="share-link-row">
+                <input class="share-link" id="share-link" type="text" readonly aria-label="Lien du quiz">
+                <button type="button" class="account-quiz-action" id="share-copy">Copier</button>
+            </div>
+            <p class="share-label" id="share-code-label">Code du quiz</p>
+            <p class="share-code" id="share-code"></p>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="/" class="footer-logo">
+                    <img src="/assets/logo/logo.png" alt="Logo de Quizzeo" class="footer-img">
+                </a>
+                <p class="footer-text">
+                    Créez vos quiz, partagez un lien, suivez les résultats en direct.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Liens du site">
+                <ul>
+                    <li><a href="/">Accueil</a></li>
+                    <li><a href="/#decouvrir">Comment ça marche</a></li>
+                    <li><a href="createquizz.html">Créer un quiz</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Quizzeo</p>
+            <p>Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        var STATUTS = {
+            brouillon: "Brouillon",
+            lance: "Lancé",
+            termine: "Terminé"
+        };
+
+        var NEXT_STATUT = {
+            brouillon: { statut: "lance", label: "Publier" },
+            lance: { statut: "termine", label: "Clôturer" }
+        };
+
+        var feedback = document.getElementById("dashboard-feedback");
+
+        function setFeedback(message, type) {
+            feedback.textContent = message || "";
+            feedback.classList.toggle("is-success", type === "success");
+            feedback.classList.toggle("is-error", type === "error");
+        }
+
+        function formatShortDate(value) {
+            if (!value) return "—";
+            var date = new Date(value.replace(" ", "T"));
+            if (isNaN(date.getTime())) return value;
+            return new Intl.DateTimeFormat("fr-FR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }).format(date);
+        }
+
+        // Change le statut d'un quiz puis recharge la liste.
+        function changeQuizStatut(idQuiz, statut, button) {
+            fetch("/api/update_quiz_status.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ id_quiz: idQuiz, statut: statut })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.json.success) {
+                        setFeedback(result.json.message || "Impossible de modifier le statut.", "error");
+                        if (button) button.disabled = false;
+                        return;
+                    }
+                    setFeedback(result.json.message || "Statut du quiz mis à jour.", "success");
+                    loadMyQuizzes();
+                })
+                .catch(function () {
+                    setFeedback("Impossible de contacter le serveur.", "error");
+                    if (button) button.disabled = false;
+                });
+        }
+
+        // Supprime un quiz terminé puis recharge la liste.
+        function deleteQuiz(idQuiz, button) {
+            fetch("/api/delete_quiz.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ id_quiz: idQuiz })
+            })
+                .then(function (res) {
+                    return res.json().then(function (json) {
+                        return { ok: res.ok, json: json };
+                    });
+                })
+                .then(function (result) {
+                    if (!result.ok || !result.json.success) {
+                        setFeedback(result.json.message || "Impossible de supprimer le quiz.", "error");
+                        if (button) button.disabled = false;
+                        return;
+                    }
+                    setFeedback(result.json.message || "Quiz supprimé.", "success");
+                    loadMyQuizzes();
+                })
+                .catch(function () {
+                    setFeedback("Impossible de contacter le serveur.", "error");
+                    if (button) button.disabled = false;
+                });
+        }
+
+        // Charge et affiche les quiz du propriétaire connecté.
+        function loadMyQuizzes() {
+            var list = document.getElementById("dashboard-quizzes-list");
+            var count = document.getElementById("dashboard-quizzes-count");
+
+            fetch("/api/my_quizzes.php", { credentials: "same-origin" })
+                .then(function (res) {
+                    if (!res.ok) throw new Error("Erreur serveur");
+                    return res.json();
+                })
+                .then(function (json) {
+                    var quizzes = (json && json.quizzes) || [];
+                    list.innerHTML = "";
+                    count.textContent = quizzes.length + " quiz";
+
+                    if (quizzes.length === 0) {
+                        var empty = document.createElement("p");
+                        empty.className = "account-quizzes-empty";
+                        empty.textContent = "Vous n'avez pas encore créé de quiz.";
+                        list.appendChild(empty);
+                        return;
+                    }
+
+                    quizzes.forEach(function (quiz) {
+                        var item = document.createElement("article");
+                        item.className = "account-quiz";
+
+                        var text = document.createElement("div");
+                        text.className = "account-quiz-text";
+
+                        var title = document.createElement("h3");
+                        title.className = "account-quiz-title";
+                        title.textContent = quiz.titre;
+                        text.appendChild(title);
+
+                        var meta = document.createElement("p");
+                        meta.className = "account-quiz-meta";
+                        meta.textContent =
+                            formatShortDate(quiz.date_creation) +
+                            " · " + quiz.nb_questions + (quiz.nb_questions > 1 ? " questions" : " question") +
+                            (quiz.code && !quiz.sans_code ? " · Code " + quiz.code : "");
+                        text.appendChild(meta);
+
+                        var side = document.createElement("div");
+                        side.className = "account-quiz-side";
+
+                        var statut = document.createElement("span");
+                        statut.className = "account-quiz-statut";
+                        statut.textContent = STATUTS[quiz.statut] || quiz.statut;
+                        side.appendChild(statut);
+
+                        // Un quiz désactivé par l'administrateur reste visible avec la mention.
+                        if (!quiz.actif) {
+                            var desactive = document.createElement("span");
+                            desactive.className = "admin-badge is-inactive";
+                            desactive.textContent = "Désactivé";
+                            side.appendChild(desactive);
+                        }
+
+                        // Bouton pour passer au statut suivant : brouillon → lancé → terminé.
+                        var prochain = NEXT_STATUT[quiz.statut];
+                        if (prochain) {
+                            var action = document.createElement("button");
+                            action.type = "button";
+                            action.className = "account-quiz-action";
+                            action.textContent = prochain.label;
+                            action.addEventListener("click", function () {
+                                action.disabled = true;
+                                changeQuizStatut(quiz.id_quiz, prochain.statut, action);
+                            });
+                            side.appendChild(action);
+                        }
+
+                        // Bouton pour partager un quiz publié et actif.
+                        if (quiz.statut === "lance" && quiz.actif) {
+                            var partager = document.createElement("button");
+                            partager.type = "button";
+                            partager.className = "account-quiz-action";
+                            partager.textContent = "Partager";
+                            partager.addEventListener("click", function () {
+                                openShare(quiz);
+                            });
+                            side.appendChild(partager);
+                        }
+
+                        // Bouton pour supprimer un quiz terminé.
+                        if (quiz.statut === "termine") {
+                            var supprimer = document.createElement("button");
+                            supprimer.type = "button";
+                            supprimer.className = "account-quiz-action account-quiz-delete";
+                            supprimer.textContent = "Supprimer";
+                            supprimer.addEventListener("click", function () {
+                                if (!window.confirm("Supprimer définitivement le quiz \"" + quiz.titre + "\" ?")) return;
+                                supprimer.disabled = true;
+                                deleteQuiz(quiz.id_quiz, supprimer);
+                            });
+                            side.appendChild(supprimer);
+                        }
+
+                        item.appendChild(text);
+                        item.appendChild(side);
+                        list.appendChild(item);
+                    });
+                })
+                .catch(function () {
+                    list.innerHTML = "";
+                    var error = document.createElement("p");
+                    error.className = "account-quizzes-empty";
+                    error.textContent = "Impossible de charger vos quiz.";
+                    list.appendChild(error);
+                });
+        }
+
+        // Fenêtre de partage : QR code, lien et code du quiz.
+        var shareModal = document.getElementById("share-modal");
+        var shareQr = document.getElementById("share-qr");
+        var shareLink = document.getElementById("share-link");
+        var shareCode = document.getElementById("share-code");
+        var shareCopy = document.getElementById("share-copy");
+
+        function openShare(quiz) {
+            var url = window.location.origin + "/quiz/" + quiz.id_quiz;
+            document.getElementById("share-title").textContent = "Partager le quiz";
+            document.getElementById("share-quiz-name").textContent = quiz.titre;
+            shareQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
+            shareLink.value = url;
+            // Un quiz sans code ne montre pas de code dans le partage.
+            var showCode = !quiz.sans_code && !!quiz.code;
+            document.getElementById("share-code-label").hidden = !showCode;
+            shareCode.hidden = !showCode;
+            shareCode.textContent = showCode ? quiz.code : "";
+            shareCopy.textContent = "Copier";
+            shareModal.hidden = false;
+        }
+
+        function closeShare() {
+            shareModal.hidden = true;
+        }
+
+        document.querySelectorAll("[data-share-close]").forEach(function (el) {
+            el.addEventListener("click", closeShare);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !shareModal.hidden) closeShare();
+        });
+
+        shareCopy.addEventListener("click", function () {
+            function copied() {
+                shareCopy.textContent = "Copié !";
+                setTimeout(function () { shareCopy.textContent = "Copier"; }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareLink.value).then(copied);
+            } else {
+                shareLink.select();
+                document.execCommand("copy");
+                copied();
+            }
+        });
+
+        loadMyQuizzes();
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

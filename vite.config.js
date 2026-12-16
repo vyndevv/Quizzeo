@@ -45,7 +45,8 @@ export default defineConfig({
         createquizz: fileURLToPath(new URL('./createquizz.html', import.meta.url)),
         rejoindre: fileURLToPath(new URL('./rejoindre.html', import.meta.url)),
         resultat: fileURLToPath(new URL('./resultat.html', import.meta.url)),
-        admin: fileURLToPath(new URL('./admin.html', import.meta.url))
+        admin: fileURLToPath(new URL('./admin.html', import.meta.url)),
+        dashboard: fileURLToPath(new URL('./dashboard.html', import.meta.url))
       }
     }
   }

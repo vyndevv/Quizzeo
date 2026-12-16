@@ -498,6 +498,14 @@
                         statut.textContent = STATUTS[quiz.statut] || quiz.statut;
                         side.appendChild(statut);
 
+                        // Un quiz désactivé par l'administrateur reste visible avec la mention.
+                        if (!quiz.actif) {
+                            var desactive = document.createElement("span");
+                            desactive.className = "admin-badge is-inactive";
+                            desactive.textContent = "Désactivé";
+                            side.appendChild(desactive);
+                        }
+
                         // Bouton pour passer au statut suivant : brouillon → lancé → terminé.
                         var prochain = NEXT_STATUT[quiz.statut];
                         if (prochain) {
