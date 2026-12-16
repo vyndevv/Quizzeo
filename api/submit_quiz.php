@@ -4,7 +4,8 @@ require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$user = requireActiveUser();
+// L'administrateur ne répond pas aux quiz.
+$user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

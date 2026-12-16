@@ -5,7 +5,8 @@ require_once __DIR__ . '/quiz_code.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$user = requireActiveUser();
+// L'administrateur ne répond pas aux quiz.
+$user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
 $data = $_POST;
 

@@ -4,7 +4,8 @@ require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$user = requireActiveUser();
+// L'administrateur n'a accès qu'à ses deux actions : il ne modifie pas de profil.
+$user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

@@ -5,7 +5,8 @@ require_once __DIR__ . '/quiz_code.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$user = requireActiveUser();
+// Seuls les rôles école et entreprise ont des quiz.
+$user = requireRole(['ecole', 'entreprise']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);

@@ -81,6 +81,21 @@ function requireActiveUser(): array
     return $_SESSION['user'];
 }
 
+// Vérifie la session, le compte actif et le rôle autorisé.
+// Si le rôle n'est pas dans la liste, la requête s'arrête avec une erreur 403.
+function requireRole(array $rolesAutorises): array
+{
+    $user = requireActiveUser();
+
+    if (!in_array($user['role'], $rolesAutorises, true)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => "Accès réservé à ce rôle."]);
+        exit;
+    }
+
+    return $user;
+}
+
 // Si le fichier est ouvert directement dans le navigateur, testez la connexion.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     header('Content-Type: text/plain; charset=utf-8');
