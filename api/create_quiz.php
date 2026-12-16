@@ -33,6 +33,7 @@ $titre = trim((string) ($data['titre'] ?? ''));
 $description = trim((string) ($data['description'] ?? ''));
 $tentativesMultiples = !empty($data['tentatives_multiples']);
 $limiteTentatives = (int) ($data['limite_tentatives'] ?? 1);
+$sansCode = !empty($data['sans_code']);
 $questions = $data['questions'] ?? null;
 
 // Validation du quiz.
@@ -116,8 +117,8 @@ try {
     $codeAcces = bin2hex(random_bytes(32));
 
     $insertQuiz = $pdo->prepare(
-        'INSERT INTO quiz (id_createur, titre, description, type, statut, visibilite, code_acces, tentatives_max)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO quiz (id_createur, titre, description, type, statut, visibilite, code_acces, tentatives_max, sans_code)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $insertQuiz->execute([
         $userId,
@@ -128,6 +129,7 @@ try {
         'non_repertorie',
         $codeAcces,
         $tentativesMax,
+        $sansCode ? 1 : 0,
     ]);
     $quizId = (int) $pdo->lastInsertId();
 

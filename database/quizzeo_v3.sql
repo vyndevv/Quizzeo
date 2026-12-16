@@ -29,6 +29,7 @@ CREATE TABLE quiz (
  code_acces CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
  actif BOOLEAN NOT NULL DEFAULT TRUE,
  est_template BOOLEAN NOT NULL DEFAULT FALSE,
+ sans_code BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Rejoignable par lien/QR sans saisir le code',
  theme VARCHAR(100) NULL,
  points_negatifs BOOLEAN NOT NULL DEFAULT FALSE,
  mode_correction ENUM('strict','partiel') NOT NULL DEFAULT 'strict',

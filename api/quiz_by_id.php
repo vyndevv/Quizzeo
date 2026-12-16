@@ -25,7 +25,7 @@ if ($idQuiz <= 0) {
 try {
     $pdo = getDatabase();
     $stmt = $pdo->prepare(
-        "SELECT id_quiz, titre, code_acces
+        "SELECT id_quiz, titre, code_acces, sans_code
          FROM quiz
          WHERE id_quiz = ? AND statut = 'lance' AND actif = 1"
     );
@@ -35,6 +35,13 @@ try {
     if (!$quiz) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => "Ce quiz n'est plus disponible."]);
+        exit;
+    }
+
+    // Un quiz qui exige un code n'est pas rejoignable par le seul lien.
+    if ((int) $quiz['sans_code'] !== 1) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Ce quiz nécessite un code à 6 chiffres.']);
         exit;
     }
 

@@ -24,7 +24,7 @@ $userId = (int) $_SESSION['user']['id_utilisateur'];
 try {
     $pdo = getDatabase();
     $stmt = $pdo->prepare(
-        'SELECT q.id_quiz, q.titre, q.description, q.statut, q.visibilite, q.code_acces, q.date_creation,
+        'SELECT q.id_quiz, q.titre, q.description, q.statut, q.visibilite, q.code_acces, q.sans_code, q.date_creation,
                 (SELECT COUNT(*) FROM questions qs WHERE qs.id_quiz = q.id_quiz) AS nb_questions
          FROM quiz q
          WHERE q.id_createur = ?
@@ -42,6 +42,7 @@ try {
             'visibilite' => $row['visibilite'],
             'date_creation' => $row['date_creation'],
             'nb_questions' => (int) $row['nb_questions'],
+            'sans_code' => (int) $row['sans_code'] === 1,
             'code' => $row['statut'] === 'lance' ? quizCodeFromAccess($row['code_acces']) : null,
         ];
     }

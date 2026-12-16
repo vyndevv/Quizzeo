@@ -341,13 +341,15 @@
                             score: body.score,
                             total_points: body.total_points,
                             bonnes: bonnes,
-                            nb_questions: body.correction.length
+                            nb_questions: body.correction.length,
+                            peut_rejouer: !!body.peut_rejouer,
+                            code: codeInput.value.trim()
                         }));
                     } catch (e) {
                         // Stockage indisponible : on affiche quand même la correction.
                     }
 
-                    window.location.href = "resultat.html";
+                    window.location.href = "/resultat.html";
                 })
                 .catch(function () {
                     submitting = false;
@@ -407,9 +409,11 @@
         // Le code du quiz est récupéré puis le formulaire est envoyé tout seul.
         var idPartage = new URLSearchParams(window.location.search).get("id");
         if (!idPartage) {
-            var matchLien = window.location.pathname.match(/\/qui?zz\/(?:id-)?(\d+)\/?$/);
+            var matchLien = window.location.pathname.match(/\/qui(?:z|zz)\/(?:id-)?(\d+)\/?$/);
             if (matchLien) idPartage = matchLien[1];
         }
+
+        var codePartage = new URLSearchParams(window.location.search).get("code");
 
         if (idPartage) {
             fetch("/api/quiz_by_id.php?id=" + encodeURIComponent(idPartage), {
@@ -435,6 +439,10 @@
                 .catch(function () {
                     setJoinFeedback("Impossible de contacter le serveur.", "error");
                 });
+        } else if (codePartage && /^\d{6}$/.test(codePartage)) {
+            // Retour vers un quiz avec son code (bouton Rejouer).
+            codeInput.value = codePartage;
+            joinForm.requestSubmit();
         }
     </script>
 

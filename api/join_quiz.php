@@ -35,7 +35,7 @@ try {
 
     // Seuls les quiz publiés (statut lancé et actifs) sont rejoignables.
     $stmt = $pdo->prepare(
-        "SELECT id_quiz, titre, description, code_acces
+        "SELECT id_quiz, titre, description, code_acces, tentatives_max
          FROM quiz
          WHERE statut = 'lance' AND actif = 1"
     );
@@ -57,16 +57,20 @@ try {
 
     $idQuiz = (int) $quizTrouve['id_quiz'];
 
-    // Un quiz ne peut être joué qu'une seule fois par utilisateur.
+    // Le nombre de tentatives est limité par tentatives_max (NULL = illimité).
     $stmtDeja = $pdo->prepare(
         'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
     );
     $stmtDeja->execute([(int) $_SESSION['user']['id_utilisateur'], $idQuiz]);
-    if ((int) $stmtDeja->fetchColumn() > 0) {
+    $nbTentatives = (int) $stmtDeja->fetchColumn();
+    $tentativesMax = $quizTrouve['tentatives_max'];
+    if ($tentativesMax !== null && $nbTentatives >= (int) $tentativesMax) {
         http_response_code(403);
         echo json_encode([
             'success' => false,
-            'message' => 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.',
+            'message' => $tentativesMax === 1
+                ? 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.'
+                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.',
         ]);
         exit;
     }

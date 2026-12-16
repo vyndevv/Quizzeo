@@ -263,7 +263,7 @@
                 <input class="share-link" id="share-link" type="text" readonly aria-label="Lien du quiz">
                 <button type="button" class="account-quiz-action" id="share-copy">Copier</button>
             </div>
-            <p class="share-label">Code du quiz</p>
+            <p class="share-label" id="share-code-label">Code du quiz</p>
             <p class="share-code" id="share-code"></p>
         </div>
     </div>
@@ -480,7 +480,7 @@
                         meta.textContent =
                             formatShortDate(quiz.date_creation) +
                             " · " + quiz.nb_questions + (quiz.nb_questions > 1 ? " questions" : " question") +
-                            (quiz.code ? " · Code " + quiz.code : "");
+                            (quiz.code && !quiz.sans_code ? " · Code " + quiz.code : "");
                         text.appendChild(meta);
 
                         var side = document.createElement("div");
@@ -506,7 +506,7 @@
                         }
 
                         // Bouton pour partager un quiz publié.
-                        if (quiz.statut === "lance" && quiz.code) {
+                        if (quiz.statut === "lance") {
                             var partager = document.createElement("button");
                             partager.type = "button";
                             partager.className = "account-quiz-action";
@@ -558,7 +558,11 @@
             document.getElementById("share-quiz-name").textContent = quiz.titre;
             shareQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
             shareLink.value = url;
-            shareCode.textContent = quiz.code;
+            // Un quiz sans code ne montre pas de code dans le partage.
+            var showCode = !quiz.sans_code && !!quiz.code;
+            document.getElementById("share-code-label").hidden = !showCode;
+            shareCode.hidden = !showCode;
+            shareCode.textContent = showCode ? quiz.code : "";
             shareCopy.textContent = "Copier";
             shareModal.hidden = false;
         }

@@ -81,11 +81,14 @@
                 <p class="result-detail" id="result-detail"></p>
                 <p class="result-message" id="result-message"></p>
 
-                <p class="result-note">
+                <p class="result-note" id="result-replay-note">
                     Vous ne pouvez pas rejouer ce quiz.
                 </p>
 
                 <div class="result-actions">
+                    <a href="rejoindre.html" class="result-btn result-btn-primary" id="result-replay" hidden>
+                        Rejouer ce quiz
+                    </a>
                     <a href="rejoindre.html" class="result-btn result-btn-primary">
                         Rejoindre un autre quiz
                     </a>
@@ -178,6 +181,17 @@
             }
 
             message.classList.toggle("is-perfect", ratio === 1);
+
+            // Quiz à plusieurs tentatives : proposer de rejouer.
+            if (result.peut_rejouer) {
+                document.getElementById("result-replay-note").textContent =
+                    "Vous pouvez encore rejouer ce quiz.";
+                if (result.code) {
+                    var replay = document.getElementById("result-replay");
+                    replay.href = "rejoindre.html?code=" + encodeURIComponent(result.code);
+                    replay.hidden = false;
+                }
+            }
 
             // Le résultat ne sert qu'une fois : on le retire pour la prochaine page.
             sessionStorage.removeItem(STORAGE_KEY);

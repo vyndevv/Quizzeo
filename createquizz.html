@@ -124,6 +124,7 @@
                     </div>
                 </div>
 
+                <!-- Checkbox : From Uiverse.io by ozgeozkaraa01 - https://uiverse.io/ozgeozkaraa01/curly-rabbit-54 -->
                 <div class="settings-grid">
 
                     <div class="setting-item">
@@ -132,13 +133,14 @@
                             <p>Autoriser un participant à recommencer le quiz.</p>
                         </div>
 
-                        <label class="switch">
+                        <label class="quiz-check" for="multiple-attempts">
                             <input
                                 type="checkbox"
+                                class="quiz-check-input"
                                 id="multiple-attempts"
                                 name="tentatives_multiples"
                             >
-                            <span class="switch-slider"></span>
+                            <span class="quiz-check-box"></span>
                         </label>
                     </div>
 
@@ -156,6 +158,23 @@
                             max="20"
                             value="3"
                         >
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Sans code</h3>
+                            <p>Le quiz se lance avec le lien ou le QR code, sans saisir de code.</p>
+                        </div>
+
+                        <label class="quiz-check" for="no-code">
+                            <input
+                                type="checkbox"
+                                class="quiz-check-input"
+                                id="no-code"
+                                name="sans_code"
+                            >
+                            <span class="quiz-check-box"></span>
+                        </label>
                     </div>
 
                 </div>
@@ -434,6 +453,7 @@
                 limite_tentatives: multipleAttempts.checked
                     ? Number(attemptsLimit.value)
                     : 1,
+                sans_code: document.getElementById("no-code").checked,
                 questions: []
             };
 
