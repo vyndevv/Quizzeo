@@ -191,7 +191,8 @@
                     feedback.classList.add(result.ok ? "is-success" : "is-error");
                     if (result.ok) {
                         form.reset();
-                        window.location.href = "compte.html";
+                        var role = result.json && result.json.user ? result.json.user.role : "";
+                        window.location.href = role === "admin" ? "admin.html" : "dashboard.html";
                     }
                 })
                 .catch(function () {
