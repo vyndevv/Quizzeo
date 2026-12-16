@@ -74,20 +74,9 @@
 
         <section class="join-card" id="join-card">
             <form id="join-form" novalidate>
-                <label for="join-code">Code du quiz</label>
+                <label>Code du quiz</label>
 
-                <input
-                    id="join-code"
-                    name="code"
-                    type="text"
-                    inputmode="numeric"
-                    pattern="[0-9]{6}"
-                    maxlength="6"
-                    placeholder="000000"
-                    autocomplete="off"
-                    autofocus
-                    required
-                >
+                <div class="join-code" id="join-code-root"></div>
 
                 <button type="submit" class="join-submit" id="join-submit">
                     Rejoindre le quiz
@@ -150,17 +139,25 @@
 
     <script>
         const joinForm = document.getElementById("join-form");
-        const codeInput = document.getElementById("join-code");
         const joinSubmit = document.getElementById("join-submit");
         const joinFeedback = document.getElementById("join-feedback");
         const joinCard = document.getElementById("join-card");
         const joinHeading = document.getElementById("join-heading");
         const joinQuiz = document.getElementById("join-quiz");
 
-        // N'accepte que les chiffres dans le champ code.
-        codeInput.addEventListener("input", function () {
-            this.value = this.value.replace(/\D/g, "").slice(0, 6);
-        });
+        // Code saisi dans le composant CodeSlots (chiffres uniquement).
+        let currentCode = "";
+
+        window.quizCodeChange = function (code) {
+            currentCode = code;
+        };
+
+        // Remplit le code depuis l'extérieur (lien de partage ou bouton Rejouer).
+        function setJoinCode(code) {
+            currentCode = String(code || "").replace(/\D/g, "").slice(0, 6);
+            if (window.quizCode) window.quizCode.setValue(currentCode);
+            else window.__pendingJoinCode = currentCode;
+        }
 
         function setJoinFeedback(message, type) {
             joinFeedback.textContent = message || "";
@@ -343,7 +340,7 @@
                             bonnes: bonnes,
                             nb_questions: body.correction.length,
                             peut_rejouer: !!body.peut_rejouer,
-                            code: codeInput.value.trim()
+                            code: currentCode.trim()
                         }));
                     } catch (e) {
                         // Stockage indisponible : on affiche quand même la correction.
@@ -363,11 +360,10 @@
             event.preventDefault();
             setJoinFeedback("");
 
-            const code = codeInput.value.trim();
+            const code = currentCode.trim();
 
             if (!/^\d{6}$/.test(code)) {
                 setJoinFeedback("Entrez un code à 6 chiffres.", "error");
-                codeInput.focus();
                 return;
             }
 
@@ -393,6 +389,7 @@
                     if (!result) return;
                     if (!result.ok || !result.body.success) {
                         setJoinFeedback(result.body.message || "Impossible de rejoindre le quiz.", "error");
+                        if (window.quizCode) window.quizCode.setStatus("error");
                         return;
                     }
                     renderQuiz(result.body);
@@ -433,7 +430,7 @@
                         setJoinFeedback(result.body.message || "Ce quiz n'est plus disponible.", "error");
                         return;
                     }
-                    codeInput.value = result.body.quiz.code;
+                    setJoinCode(result.body.quiz.code);
                     joinForm.requestSubmit();
                 })
                 .catch(function () {
@@ -441,12 +438,13 @@
                 });
         } else if (codePartage && /^\d{6}$/.test(codePartage)) {
             // Retour vers un quiz avec son code (bouton Rejouer).
-            codeInput.value = codePartage;
+            setJoinCode(codePartage);
             joinForm.requestSubmit();
         }
     </script>
 
     <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/join-code.jsx"></script>
 
 </body>
 </html>

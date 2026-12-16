@@ -70,29 +70,28 @@
     font-weight: 600;
 }
 
-#join-code {
-    width: 100%;
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(28, 33, 56, 0.16);
-    background: rgba(255, 255, 255, 0.8);
-    color: var(--text-color);
+/* Code à 6 chiffres (composant CodeSlots adapté aux couleurs du site) */
+
+.join-code {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+}
+
+.join-code .code-slots {
     font-family: "Montserrat", sans-serif;
-    font-size: 32px;
     font-weight: 800;
-    letter-spacing: 14px;
-    text-align: center;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    max-width: 100%;
 }
 
-#join-code::placeholder {
-    color: rgba(28, 33, 56, 0.18);
+.join-code .code-slots[data-focused] {
+    outline-color: var(--accent-color);
 }
 
-#join-code:focus {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 4px rgba(250, 205, 80, 0.22);
+.join-code .code-slots__slot {
+    box-shadow:
+        inset 0 0 0 1px rgba(28, 33, 56, 0.12),
+        0 2px 6px rgba(28, 33, 56, 0.06);
 }
 
 .join-submit {
@@ -307,9 +306,8 @@
         padding: 22px;
     }
 
-    #join-code {
-        font-size: 26px;
-        letter-spacing: 10px;
+    .join-code .code-slots {
+        max-width: 100%;
     }
 
     .join-question {
