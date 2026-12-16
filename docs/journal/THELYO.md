@@ -21,3 +21,12 @@
 - Création de la page de résultat des quiz
 - Ajout des captcha dans l'inscription (petit calcul simple)
 - Rework complet du PHP (sur la base proposée par Sajed)
+
+## 16 Décembre 2026
+
+- Ajout des partages de quizz avec qrcode + lien + code
+- Ajout des quiz sans codes, tentatives multiples, ainsi que des modifications sur le partage des quiz
+- Ajout d'un nouveau style sur l'entrée du code (nouveau CodeSlot)
+- Moidification de la navbar : ajout de nouveaux éléments de navigation, correction du style du logo, correction des espacements
+- Ajout du favicon et son intégration dans les pages
+- Modification du readme

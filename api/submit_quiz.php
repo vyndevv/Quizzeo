@@ -54,24 +54,28 @@ try {
         exit;
     }
 
-    // Un quiz ne peut être joué qu'une seule fois par utilisateur.
+    // Le nombre de tentatives est limité par tentatives_max (NULL = illimité).
     $stmtTentatives = $pdo->prepare(
         'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
     );
     $stmtTentatives->execute([$userId, $idQuiz]);
     $nbTentatives = (int) $stmtTentatives->fetchColumn();
+    $tentativesMax = $quiz['tentatives_max'];
 
-    if ($nbTentatives > 0) {
+    if ($tentativesMax !== null && $nbTentatives >= (int) $tentativesMax) {
         $pdo->rollBack();
         http_response_code(403);
         echo json_encode([
             'success' => false,
-            'message' => 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.',
+            'message' => $tentativesMax == 1
+                ? 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.'
+                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.',
         ]);
         exit;
     }
 
-    $numeroTentative = 1;
+    $numeroTentative = $nbTentatives + 1;
+    $peutRejouer = $tentativesMax === null || $numeroTentative < (int) $tentativesMax;
 
     // Questions et choix du quiz.
     $stmtQuestions = $pdo->prepare(
@@ -190,7 +194,7 @@ try {
         'numero_tentative' => $numeroTentative,
         'score' => $score,
         'total_points' => $totalPoints,
-        'peut_rejouer' => false,
+        'peut_rejouer' => $peutRejouer,
         'correction' => $correction,
     ]);
 } catch (PDOException $e) {

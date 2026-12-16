@@ -1,0 +1,4 @@
+RewriteEngine On
+# Lien de partage : /quiz/5 (ou /quizz/id-5) -> page rejoindre.html
+RewriteRule ^quiz/(?:id-)?([0-9]+)/?$ rejoindre.html?id=$1 [L,QSA]
+RewriteRule ^quizz/(?:id-)?([0-9]+)/?$ rejoindre.html?id=$1 [L,QSA]

@@ -214,6 +214,91 @@
     line-height: 1.6;
 }
 
+/* Checkbox des paramètres
+   From Uiverse.io by ozgeozkaraa01 - https://uiverse.io/ozgeozkaraa01/curly-rabbit-54
+   MIT License, Copyright (c) ozgeozkaraa01 (Özgenur Özkara) */
+
+.quiz-check {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+}
+
+.quiz-check-input {
+    display: none !important;
+}
+
+.quiz-check-box {
+    position: relative;
+    top: 1px;
+    display: block;
+    width: 27px;
+    height: 27px;
+    border: 1px solid rgba(28, 33, 56, 0.35);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.quiz-check-box::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 8px;
+    width: 7px;
+    height: 14px;
+    opacity: 0;
+    transform: rotate(45deg) scale(0);
+    border-right: 2px solid rgb(18, 22, 38);
+    border-bottom: 2px solid rgb(18, 22, 38);
+    transition: all 0.3s ease;
+    transition-delay: 0.15s;
+}
+
+.quiz-check-input:checked ~ .quiz-check-box {
+    border-color: transparent;
+    background: var(--accent-color);
+    animation: quizCheckJelly 0.4s ease;
+}
+
+.quiz-check-input:checked ~ .quiz-check-box::after {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+
+.quiz-check-input:focus-visible ~ .quiz-check-box {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 3px;
+}
+
+@keyframes quizCheckJelly {
+    from {
+        transform: scale(1, 1);
+    }
+
+    20% {
+        transform: scale(1.3, 0.7);
+    }
+
+    40% {
+        transform: scale(0.7, 1.3);
+    }
+
+    60% {
+        transform: scale(1.1, 0.9);
+    }
+
+    80% {
+        transform: scale(0.9, 1.1);
+    }
+
+    to {
+        transform: scale(1, 1);
+    }
+}
+
 /* Interrupteur */
 
 .switch {
