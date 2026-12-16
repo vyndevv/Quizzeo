@@ -30,3 +30,5 @@
 - Moidification de la navbar : ajout de nouveaux éléments de navigation, correction du style du logo, correction des espacements
 - Ajout du favicon et son intégration dans les pages
 - Modification du readme
+- Ajout de la protection de l'index.html par la connexion obligatoire
+- Gestion des comptes actifs et inactifs
