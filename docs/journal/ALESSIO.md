@@ -11,4 +11,7 @@
 - Réflexion sur une application unique mais simple du theme principal de Quizzeo.
 
 ## Travail effectué le Mercredi 16 Decembre 2026.
-- Recherche de composantes web contribuant à l'embellissement du site.
+- Participation à la recherche de composantes web contribuant à l'embellissement du site.
+- Composantes trouvées -> Composantes interactives -> Checkbox.
+- Modification textuel des codes tirés à partir des composantes.
+- Application des composantes web dans le site Quizzeo.
