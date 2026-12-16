@@ -146,19 +146,117 @@ Cette commande sert le contenu de `dist/` (par défaut sur `http://localhost:417
 
 ```text
 Quizzeo/
-├── api/                  # Points d'entrée PHP (comptes, quiz, participation…)
-├── database/             # Schéma SQL (quizzeo_v3.sql)
-├── docs/                 # Journal, répartition, aide-mémoire
-├── public/               # Images, logo, favicon, .htaccess
-├── scripts/              # Scripts CLI (création du compte administrateur)
-├── src/
-│   ├── components/       # Composants React (Background, CodeSlots, StarBorder)
-│   ├── style/            # Feuilles de style
-│   ├── join-code.jsx     # Champ de code à 6 chiffres
-│   └── main.jsx          # Point d'entrée React
-├── *.html                # Pages du site
-├── vite.config.js        # Configuration Vite, proxy /api et route /quiz/<id>
-└── package.json
+├── .gitignore
+├── README.md
+├── package.json
+├── package-lock.json
+├── vite.config.js
+├── admin.html
+├── compte.html
+├── connexion.html
+├── createquizz.html
+├── dashboard.html
+├── index.html
+├── inscription.html
+├── rejoindre.html
+├── resultat.html
+├── algo/
+│   ├── AIDE-MEMOIRE Gary.md
+│   ├── accessibilite.php
+│   ├── classement.php
+│   ├── correction.php
+│   ├── difficulte.php
+│   ├── discrimination.php
+│   ├── generation.php
+│   ├── generation_ponderee.php
+│   ├── melange.php
+│   ├── notation.php
+│   ├── progression.php
+│   ├── recommandation.php
+│   ├── repetition_espacee.php
+│   ├── revision_adaptative.php
+│   └── statistiques.php
+├── api/
+│   ├── admin.php
+│   ├── captcha.php
+│   ├── config.php
+│   ├── create_quiz.php
+│   ├── delete_quiz.php
+│   ├── join_quiz.php
+│   ├── login.php
+│   ├── logout.php
+│   ├── me.php
+│   ├── my_participations.php
+│   ├── my_quizzes.php
+│   ├── profile.php
+│   ├── quiz_by_id.php
+│   ├── quiz_code.php
+│   ├── quiz_edit.php
+│   ├── quiz_results.php
+│   ├── quiz_validation.php
+│   ├── register.php
+│   ├── submit_quiz.php
+│   ├── update_quiz.php
+│   └── update_quiz_status.php
+├── database/
+│   ├── Quizzeo_Looping.loo
+│   └── quizzeo_v3.sql
+├── docs/
+│   ├── AIDE-MEMOIRE.md
+│   ├── EQUIPES.md
+│   ├── Projet Web - BTC 1 2.pdf
+│   ├── REPARTITIONS.md
+│   ├── TODO.md
+│   └── journal/
+│       ├── ALESSIO.md
+│       ├── GARY.md
+│       ├── Sajed.md
+│       └── THELYO.md
+├── public/
+│   ├── .htaccess
+│   ├── favicon.png
+│   └── assets/
+│       ├── img/
+│       │   ├── auth-account.png
+│       │   ├── auth-illustration.webp
+│       │   ├── auth-inscription.png
+│       │   ├── board-scene.webp
+│       │   ├── hero-img-transparent.png
+│       │   └── trophy-podium.png
+│       └── logo/
+│           └── logo.png
+├── scripts/
+│   └── create_admin.php
+└── src/
+    ├── App.jsx
+    ├── join-code.jsx
+    ├── main.jsx
+    ├── nav.js
+    ├── components/
+    │   ├── Background/
+    │   │   ├── Background.css
+    │   │   └── Background.jsx
+    │   ├── CodeSlots/
+    │   │   ├── CodeSlots.css
+    │   │   └── CodeSlots.jsx
+    │   └── StarBorder/
+    │       ├── StarBorder.css
+    │       └── StarBorder.jsx
+    ├── js/
+    │   ├── admin.js
+    │   ├── compte.js
+    │   ├── connexion.js
+    │   ├── createquizz.js
+    │   ├── dashboard.js
+    │   ├── index.js
+    │   ├── inscription.js
+    │   ├── rejoindre.js
+    │   └── resultat.js
+    └── style/
+        ├── createquizz.css
+        ├── rejoindre.css
+        ├── resultat.css
+        └── style.css
 ```
 
 ## Pages
