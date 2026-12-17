@@ -1,15 +1,13 @@
 <?php
 require_once __DIR__ . "/../api/config.php";
 
-// 1. Recuperation des informations dans la BDD
 
-function accessibilite_sql($pdo, $uid, $qid) {
+function accessibilite_sql($pdo, $uid, $qid) { 
 
-    // Recuperation des parametres du quiz
     $req = $pdo->prepare('SELECT date_ouverture,
         date_fermeture, tentatives_max
         FROM quiz WHERE id_quiz=?');
-    $req->execute([$qid]);
+    $req->execute([$qid]); // Valeur ajoutee : on se protege face aux injections sql
     $quiz = $req->fetch();
 
     // Nombre de tentatives deja effectuees
