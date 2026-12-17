@@ -26,6 +26,7 @@
 - [Build de production](#build-de-production)
 - [Structure du projet](#structure-du-projet)
 - [Pages](#pages)
+- [Guide d'utilisation](#guide-dutilisation)
 - [API](#api)
 - [Base de données](#base-de-données)
 - [Équipe](#équipe)
@@ -206,6 +207,7 @@ Quizzeo/
 │   ├── EQUIPES.md
 │   ├── Projet Web - BTC 1 2.pdf
 │   ├── REPARTITIONS.md
+│   ├── SUIVI.md
 │   ├── TODO.md
 │   └── journal/
 │       ├── ALESSIO.md
@@ -261,18 +263,63 @@ Quizzeo/
 
 ## Pages
 
-| Page | Description |
-| --- | --- |
-| `index.html` | Accueil et présentation du projet |
-| `connexion.html` | Connexion à un compte |
-| `inscription.html` | Création de compte |
-| `compte.html` | Espace personnel : mes quiz, partage, suppression |
-| `createquizz.html` | Création d'un quiz |
-| `rejoindre.html` | Participation par code, lien ou QR code |
-| `resultat.html` | Affichage du résultat d'une tentative |
+| Page | Rôles | Description |
+| --- | --- | --- |
+| `index.html` | Tous | Accueil et présentation du projet |
+| `connexion.html` | Visiteur | Connexion à un compte |
+| `inscription.html` | Visiteur | Création de compte (avec CAPTCHA) |
+| `dashboard.html` | École, entreprise, utilisateur | Tableau de bord selon le rôle |
+| `compte.html` | Tous | Espace personnel : profil, mes quiz, partage |
+| `createquizz.html` | École, entreprise | Création et modification d'un quiz |
+| `rejoindre.html` | Tous | Participation par code, lien ou QR code |
+| `resultat.html` | Tous | Affichage du résultat d'une tentative |
+| `admin.html` | Administrateur | Liste des comptes et des quiz, activation / désactivation |
 
 Le lien `/quiz/<id>` est réécrit vers `rejoindre.html?id=<id>`
 (en développement par Vite, en production par `public/.htaccess` pour Apache).
+La navigation est adaptée au rôle de l'utilisateur connecté (`src/nav.js`).
+Un visiteur non connecté est redirigé vers `connexion.html`.
+
+## Guide d'utilisation
+
+### Visiteur
+
+1. Ouvre `inscription.html` et choisit un rôle : école, entreprise ou utilisateur.
+2. Recopie le résultat du CAPTCHA, puis valide le formulaire.
+3. Se connecte sur `connexion.html`. Le site l'envoie vers son espace selon son rôle.
+
+### École (questionnaires notés)
+
+1. Le **Dashboard** liste ses quiz avec leur statut et le nombre de réponses.
+2. **Créer un quiz** : ajoute un titre, des questions QCM, le nombre de points et la bonne réponse.
+3. Le quiz passe de **brouillon** à **lancé**, puis **terminé**.
+4. Partage le quiz par code, lien ou QR code.
+5. Une fois le quiz **terminé**, le Dashboard affiche le nom des participants et leur note sur 20.
+6. Un quiz terminé peut être supprimé.
+
+### Entreprise (questionnaires de satisfaction)
+
+1. Le **Dashboard** liste ses quiz avec leur statut et le nombre de réponses.
+2. **Créer un quiz** : ajoute des questions QCM ou à réponse libre, sans bonne réponse.
+3. Le quiz passe de **brouillon** à **lancé**, puis **terminé**.
+4. Partage le quiz par code, lien ou QR code.
+5. Une fois le quiz **terminé**, le Dashboard affiche le nom des participants, le pourcentage par réponse (QCM) et les réponses libres.
+
+### Utilisateur
+
+1. Le **Dashboard** liste les quiz auxquels il a déjà répondu.
+2. Ouvre le lien d'un quiz, ou saisit son code sur `rejoindre.html`.
+3. Répond aux questions, puis voit son résultat.
+4. Modifie ses informations dans `compte.html` (nom, prénom, e-mail, mot de passe).
+
+### Administrateur
+
+1. Se connecte : le site ouvre `admin.html`.
+2. Consulte la liste des comptes et des quiz.
+3. Active ou désactive un compte, active ou désactive un quiz.
+
+Un compte désactivé ne peut pas se connecter. Un quiz désactivé reste visible par son
+propriétaire, mais les participants ne peuvent plus le rejoindre.
 
 ## API
 
@@ -284,9 +331,15 @@ Les fichiers PHP de `api/` renvoient du JSON.
 | `login.php` / `logout.php` / `me.php` | Session et utilisateur courant |
 | `profile.php` | Informations du profil |
 | `captcha.php` | Génération du CAPTCHA |
+| `admin.php` | Administration : comptes, quiz, activation / désactivation |
 | `create_quiz.php` | Création d'un quiz |
 | `my_quizzes.php` | Liste des quiz du propriétaire |
 | `update_quiz_status.php` | Changement de statut (brouillon, lancé, terminé) |
+| `quiz_edit.php` | Chargement d'un quiz pour modification |
+| `update_quiz.php` | Enregistrement des modifications d'un quiz |
+| `quiz_validation.php` | Validation des questions et réponses (fichier inclus) |
+| `quiz_results.php` | Résultats d'un quiz terminé (notes ou pourcentages) |
+| `my_participations.php` | Quiz déjà passés par l'utilisateur |
 | `delete_quiz.php` | Suppression d'un quiz terminé |
 | `quiz_code.php` | Code à 6 chiffres d'un quiz |
 | `quiz_by_id.php` | Chargement d'un quiz par son identifiant |
