@@ -31,8 +31,8 @@ function sync_statuts_quiz($pdo) {
     // Date de fin atteinte : le quiz est termine.
     $pdo->prepare("UPDATE quiz SET statut = 'termine'
         WHERE statut <> 'termine'
-          AND date_fermeture IS NOT NULL
-          AND date_fermeture <= UTC_TIMESTAMP()")
+          AND date_fermeture IS NOT NULL   
+          AND date_fermeture <= UTC_TIMESTAMP()") 
         ->execute();
 
     // Date de debut atteinte : le brouillon est publie.
@@ -42,12 +42,14 @@ function sync_statuts_quiz($pdo) {
           AND date_ouverture <= UTC_TIMESTAMP()
           AND (date_fermeture IS NULL OR date_fermeture > UTC_TIMESTAMP())")
         ->execute();
+        // Le dernier AND verifie si il y a une date de fermeture et si il y en a une, on verifie si elle n'est pas encore passee. 
 }
 
     // Verifie les conditions et decide si l'utilisateur peut participer au quiz/qcm.
 
 function acces_quiz($date_ouverture, $date_limite,
     $tentatives_max, $nb_tentatives, $maintenant) {
+        // Les differents parametres fournis par le bloc 3. 
 
     // Verification de la date d'ouverture
     if ($date_ouverture !== null &&
