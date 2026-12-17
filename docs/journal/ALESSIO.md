@@ -15,3 +15,9 @@
 - Composantes trouvées -> Composantes interactives -> Checkbox.
 - Modification textuel des codes tirés à partir des composantes.
 - Application des composantes web dans le site Quizzeo.
+
+## Travail effectué le Jeudi 17 Decembre 2026.
+- Finition intégrale du site Quizzeo et tests de fonctionnalité effectués.
+- Discussion sur l'organisation de la présentation orale du site et du powerpoint.
+- Prise en charge de la présentation : Looping & Base de donnée / page "Creer un quiz".
+- Organisation personnelle du powerpoint sur mes présentations respectives.
