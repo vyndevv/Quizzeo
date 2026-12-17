@@ -27,6 +27,7 @@
 - [Structure du projet](#structure-du-projet)
 - [Pages](#pages)
 - [Styles](#styles)
+- [JavaScript](#javascript)
 - [Guide d'utilisation](#guide-dutilisation)
 - [API](#api)
 - [Base de données](#base-de-données)
@@ -292,6 +293,21 @@ Un visiteur non connecté est redirigé vers `connexion.html`.
 | `src/components/Background/Background.css` | Composant `Background` (toutes les pages) | Fond animé du site |
 | `src/components/CodeSlots/CodeSlots.css` | Composant `CodeSlots` (`rejoindre.html`) | Champs de saisie du code à 6 chiffres |
 | `src/components/StarBorder/StarBorder.css` | Composant `StarBorder` (navbar) | Bouton lumineux de la navbar |
+
+## JavaScript
+
+| Fichier | Page | Rôle |
+| --- | --- | --- |
+| `src/nav.js` | Toutes les pages | Construit les liens de navigation selon le rôle connecté |
+| `src/js/index.js` | `index.html` | Redirige le visiteur vers `connexion.html` ou l'admin vers `admin.html` |
+| `src/js/connexion.js` | `connexion.html` | Affiche / masque le mot de passe, redirige l'admin vers `admin.html` |
+| `src/js/inscription.js` | `inscription.html` | Charge le CAPTCHA, affiche / masque les mots de passe, envoie le formulaire d'inscription |
+| `src/js/dashboard.js` | `dashboard.html` | Tableau de bord : quiz du propriétaire (statut, suppression) ou participations de l'utilisateur, déconnexion |
+| `src/js/compte.js` | `compte.html` | Profil, modification des informations et du mot de passe, liste des quiz, partage (code, lien, QR code), suppression |
+| `src/js/createquizz.js` | `createquizz.html` | Formulaire de création et de modification d'un quiz selon le rôle (école ou entreprise) |
+| `src/js/rejoindre.js` | `rejoindre.html` | Rejoint un quiz par code ou par lien, affiche les questions, envoie les réponses, colore la correction |
+| `src/js/resultat.js` | `resultat.html` | Affiche le score, la note et un message selon le résultat, propose de rejouer |
+| `src/js/admin.js` | `admin.html` | Liste des comptes et des quiz, activation / désactivation |
 
 ## Guide d'utilisation
 
