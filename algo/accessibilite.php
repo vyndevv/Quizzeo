@@ -1,20 +1,23 @@
 <?php
-require_once __DIR__ . "/../config/connexion.php";
+require_once __DIR__ . "/../api/config.php";
 
 // 1. Recuperation des informations dans la BDD
 
 function accessibilite_sql($pdo, $uid, $qid) {
 
     // Recuperation des parametres du quiz
-    $quiz = ligne($pdo, 'SELECT date_ouverture,
+    $req = $pdo->prepare('SELECT date_ouverture,
         date_fermeture, tentatives_max
-        FROM quiz WHERE id_quiz=?', [$qid]);
+        FROM quiz WHERE id_quiz=?');
+    $req->execute([$qid]);
+    $quiz = $req->fetch();
 
     // Nombre de tentatives deja effectuees
-    $n = ligne($pdo, 'SELECT COUNT(*) AS n
+    $req = $pdo->prepare('SELECT COUNT(*) AS n
         FROM participations
-        WHERE id_quiz=? AND id_utilisateur=?',
-        [$qid, $uid]);
+        WHERE id_quiz=? AND id_utilisateur=?');
+    $req->execute([$qid, $uid]);
+    $n = $req->fetch();
 
     // Appel de l'algorithme
     return acces_quiz(
@@ -24,6 +27,26 @@ function accessibilite_sql($pdo, $uid, $qid) {
         (int)$n['n'],
         gmdate('Y-m-d H:i:s')
     );
+}
+
+// 1 bis. Mise a jour automatique des statuts selon les dates
+// (pas de tache planifiee : on synchronise a chaque requete).
+
+function sync_statuts_quiz($pdo) {
+    // Date de fin atteinte : le quiz est termine.
+    $pdo->prepare("UPDATE quiz SET statut = 'termine'
+        WHERE statut <> 'termine'
+          AND date_fermeture IS NOT NULL
+          AND date_fermeture <= UTC_TIMESTAMP()")
+        ->execute();
+
+    // Date de debut atteinte : le brouillon est publie.
+    $pdo->prepare("UPDATE quiz SET statut = 'lance', actif = 1
+        WHERE statut = 'brouillon'
+          AND date_ouverture IS NOT NULL
+          AND date_ouverture <= UTC_TIMESTAMP()
+          AND (date_fermeture IS NULL OR date_fermeture > UTC_TIMESTAMP())")
+        ->execute();
 }
 
 // 2. Logique algorithmique

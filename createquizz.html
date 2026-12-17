@@ -141,6 +141,7 @@
                             type="number"
                             id="attempts-limit"
                             name="limite_tentatives"
+                            class="setting-control setting-control-number"
                             min="2"
                             max="20"
                             value="3"
@@ -162,6 +163,34 @@
                             >
                             <span class="quiz-check-box"></span>
                         </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Date de début</h3>
+                            <p>Date et heure d'ouverture du quiz. Laissez vide pour l'ouvrir immédiatement.</p>
+                        </div>
+
+                        <input
+                            type="datetime-local"
+                            id="date-debut"
+                            name="date_debut"
+                            class="setting-control"
+                        >
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Date de fin</h3>
+                            <p>Date et heure de fermeture du quiz. Laissez vide pour ne pas le limiter.</p>
+                        </div>
+
+                        <input
+                            type="datetime-local"
+                            id="date-fin"
+                            name="date_fin"
+                            class="setting-control"
+                        >
                     </div>
 
                 </div>

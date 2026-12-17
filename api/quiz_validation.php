@@ -30,6 +30,48 @@ function validerQuiz(array $data, bool $estEcole): array
         throw new InvalidArgumentException('Le nombre de tentatives est invalide.');
     }
 
+    // Dates d'ouverture et de fermeture en UTC (Y-m-d H:i:s ; vides = non limitées).
+    $dateDebut = trim((string) ($data['date_debut'] ?? ''));
+    $dateFin = trim((string) ($data['date_fin'] ?? ''));
+    $dateOuverture = null;
+    $dateFermeture = null;
+
+    $formatsDate = ['!Y-m-d H:i:s', '!Y-m-d\TH:i', '!Y-m-d'];
+
+    if ($dateDebut !== '') {
+        $verif = null;
+        foreach ($formatsDate as $format) {
+            $essai = DateTime::createFromFormat($format, $dateDebut);
+            if ($essai && $essai->format(substr($format, 1)) === $dateDebut) {
+                $verif = $essai;
+                break;
+            }
+        }
+        if (!$verif) {
+            throw new InvalidArgumentException('La date de début est invalide.');
+        }
+        $dateOuverture = $verif->format('Y-m-d H:i:s');
+    }
+
+    if ($dateFin !== '') {
+        $verif = null;
+        foreach ($formatsDate as $format) {
+            $essai = DateTime::createFromFormat($format, $dateFin);
+            if ($essai && $essai->format(substr($format, 1)) === $dateFin) {
+                $verif = $essai;
+                break;
+            }
+        }
+        if (!$verif) {
+            throw new InvalidArgumentException('La date de fin est invalide.');
+        }
+        $dateFermeture = $verif->format('Y-m-d H:i:s');
+    }
+
+    if ($dateOuverture !== null && $dateFermeture !== null && $dateFermeture <= $dateOuverture) {
+        throw new InvalidArgumentException('La date de fin doit être après la date de début.');
+    }
+
     $questionsValidees = [];
     foreach ($questions as $question) {
         $enonce = trim((string) ($question['intitule'] ?? ''));
@@ -107,6 +149,8 @@ function validerQuiz(array $data, bool $estEcole): array
         'titre' => $titre,
         'description' => $description !== '' ? $description : null,
         'tentatives_max' => $tentativesMax,
+        'date_ouverture' => $dateOuverture,
+        'date_fermeture' => $dateFermeture,
         'sans_code' => $sansCode ? 1 : 0,
         'questions' => $questionsValidees,
     ];

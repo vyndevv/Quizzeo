@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_code.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -27,6 +28,7 @@ if (!preg_match('/^\d{6}$/', $code)) {
 
 try {
     $pdo = getDatabase();
+    sync_statuts_quiz($pdo);
 
     // Seuls les quiz publiés (statut lancé et actifs) sont rejoignables.
     $stmt = $pdo->prepare(
@@ -52,21 +54,23 @@ try {
 
     $idQuiz = (int) $quizTrouve['id_quiz'];
 
-    // Le nombre de tentatives est limité par tentatives_max (NULL = illimité).
-    $stmtDeja = $pdo->prepare(
-        'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
-    );
-    $stmtDeja->execute([(int) $user['id_utilisateur'], $idQuiz]);
-    $nbTentatives = (int) $stmtDeja->fetchColumn();
-    $tentativesMax = $quizTrouve['tentatives_max'];
-    if ($tentativesMax !== null && $nbTentatives >= (int) $tentativesMax) {
+    // Accès autorisé : dates d'ouverture/fermeture et nombre de tentatives.
+    $acces = accessibilite_sql($pdo, (int) $user['id_utilisateur'], $idQuiz);
+    if ($acces !== 'OK') {
         http_response_code(403);
-        echo json_encode([
-            'success' => false,
-            'message' => $tentativesMax === 1
+        if ($acces === 'Limite de tentatives atteinte') {
+            $tentativesMax = $quizTrouve['tentatives_max'];
+            $message = (int) $tentativesMax === 1
                 ? 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.'
-                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.',
-        ]);
+                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.';
+        } elseif ($acces === 'Quiz pas encore ouvert') {
+            $message = "Ce quiz n'est pas encore ouvert.";
+        } elseif ($acces === 'Quiz fermé') {
+            $message = 'Ce quiz est fermé.';
+        } else {
+            $message = "Ce quiz n'est plus disponible.";
+        }
+        echo json_encode(['success' => false, 'message' => $message]);
         exit;
     }
 

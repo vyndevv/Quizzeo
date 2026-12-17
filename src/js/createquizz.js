@@ -306,6 +306,28 @@ window.startCreateForm = function (role) {
     const multipleAttempts = document.getElementById("multiple-attempts");
     const attemptsContainer = document.getElementById("attempts-container");
     const attemptsLimit = document.getElementById("attempts-limit");
+    const dateDebut = document.getElementById("date-debut");
+    const dateFin = document.getElementById("date-fin");
+
+    // Convertit une valeur datetime-local (heure locale) en date SQL UTC.
+    function localInputToUtcSql(value) {
+        if (!value) return "";
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return "";
+        const p = function (n) { return String(n).padStart(2, "0"); };
+        return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+            " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds());
+    }
+
+    // Convertit une date SQL UTC en valeur datetime-local (heure locale).
+    function utcSqlToLocalInput(value) {
+        if (!value) return "";
+        const d = new Date(String(value).replace(" ", "T") + "Z");
+        if (isNaN(d.getTime())) return "";
+        const p = function (n) { return String(n).padStart(2, "0"); };
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+            "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
 
     multipleAttempts.addEventListener("change", function () {
         attemptsContainer.hidden = !this.checked;
@@ -347,6 +369,8 @@ window.startCreateForm = function (role) {
                 }
 
                 document.getElementById("no-code").checked = !!quiz.sans_code;
+                dateDebut.value = utcSqlToLocalInput(quiz.date_ouverture);
+                dateFin.value = utcSqlToLocalInput(quiz.date_fermeture);
 
                 (quiz.questions || []).forEach(function (q) {
                     addQuestion(q);
@@ -382,6 +406,8 @@ window.startCreateForm = function (role) {
                 ? Number(attemptsLimit.value)
                 : 1,
             sans_code: document.getElementById("no-code").checked,
+            date_debut: localInputToUtcSql(dateDebut.value),
+            date_fin: localInputToUtcSql(dateFin.value),
             questions: []
         };
 
@@ -463,6 +489,11 @@ window.startCreateForm = function (role) {
                     : "Vérifiez que chaque question a un intitulé et que toutes les réponses QCM sont remplies.",
                 "error"
             );
+            return;
+        }
+
+        if (dateDebut.value && dateFin.value && new Date(dateFin.value) <= new Date(dateDebut.value)) {
+            showToast("La date de fin doit être après la date de début.", "error");
             return;
         }
 

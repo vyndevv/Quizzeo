@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_code.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -18,6 +19,7 @@ if ($idQuiz <= 0) {
 
 try {
     $pdo = getDatabase();
+    sync_statuts_quiz($pdo);
     $stmt = $pdo->prepare(
         "SELECT id_quiz, titre, code_acces, sans_code
          FROM quiz

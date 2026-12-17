@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -24,10 +25,11 @@ if ($idQuiz <= 0) {
 
 try {
     $pdo = getDatabase();
+    sync_statuts_quiz($pdo);
 
     // Le quiz doit appartenir à l'utilisateur connecté.
     $stmt = $pdo->prepare(
-        'SELECT id_quiz, titre, description, type, statut, tentatives_max, sans_code
+        'SELECT id_quiz, titre, description, type, statut, tentatives_max, sans_code, date_ouverture, date_fermeture
          FROM quiz
          WHERE id_quiz = ? AND id_createur = ?'
     );
@@ -93,6 +95,8 @@ try {
             'type' => $quizRow['type'],
             'statut' => $quizRow['statut'],
             'tentatives_max' => (int) $quizRow['tentatives_max'],
+            'date_ouverture' => $quizRow['date_ouverture'],
+            'date_fermeture' => $quizRow['date_fermeture'],
             'sans_code' => (int) $quizRow['sans_code'] === 1,
             'questions' => $questions,
         ],

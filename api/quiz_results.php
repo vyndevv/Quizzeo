@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -24,6 +25,7 @@ $userId = (int) $user['id_utilisateur'];
 
 try {
     $pdo = getDatabase();
+    sync_statuts_quiz($pdo);
 
     // Réservé au propriétaire du quiz.
     $stmt = $pdo->prepare(

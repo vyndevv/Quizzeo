@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -35,6 +36,7 @@ if ($idQuiz <= 0 || !is_array($answers)) {
 
 try {
     $pdo = getDatabase();
+    sync_statuts_quiz($pdo);
     $pdo->beginTransaction();
 
     // Verrouille le quiz et vérifie qu'il est toujours jouable.
@@ -54,25 +56,34 @@ try {
         exit;
     }
 
-    // Le nombre de tentatives est limité par tentatives_max (NULL = illimité).
+    // Accès autorisé : dates d'ouverture/fermeture et nombre de tentatives.
+    $acces = accessibilite_sql($pdo, $userId, $idQuiz);
+    if ($acces !== 'OK') {
+        $pdo->rollBack();
+        http_response_code(403);
+        if ($acces === 'Limite de tentatives atteinte') {
+            $tentativesMax = $quiz['tentatives_max'];
+            $message = (int) $tentativesMax === 1
+                ? 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.'
+                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.';
+        } elseif ($acces === 'Quiz pas encore ouvert') {
+            $message = "Ce quiz n'est pas encore ouvert.";
+        } elseif ($acces === 'Quiz fermé') {
+            $message = 'Ce quiz est fermé.';
+        } else {
+            $message = "Ce quiz n'est plus disponible.";
+        }
+        echo json_encode(['success' => false, 'message' => $message]);
+        exit;
+    }
+
+    // Compteur des tentatives pour numéroter celle en cours.
     $stmtTentatives = $pdo->prepare(
         'SELECT COUNT(*) FROM participations WHERE id_utilisateur = ? AND id_quiz = ?'
     );
     $stmtTentatives->execute([$userId, $idQuiz]);
     $nbTentatives = (int) $stmtTentatives->fetchColumn();
     $tentativesMax = $quiz['tentatives_max'];
-
-    if ($tentativesMax !== null && $nbTentatives >= (int) $tentativesMax) {
-        $pdo->rollBack();
-        http_response_code(403);
-        echo json_encode([
-            'success' => false,
-            'message' => $tentativesMax == 1
-                ? 'Vous avez déjà répondu à ce quiz. Il ne peut pas être rejoué.'
-                : 'Vous avez atteint le nombre maximum de tentatives pour ce quiz.',
-        ]);
-        exit;
-    }
 
     $numeroTentative = $nbTentatives + 1;
     $peutRejouer = $tentativesMax === null || $numeroTentative < (int) $tentativesMax;

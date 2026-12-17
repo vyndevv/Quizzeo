@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_validation.php';
+require_once __DIR__ . '/../algo/accessibilite.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -76,7 +77,7 @@ try {
     }
 
     $updateQuiz = $pdo->prepare(
-        'UPDATE quiz SET titre = ?, description = ?, tentatives_max = ?, sans_code = ?
+        'UPDATE quiz SET titre = ?, description = ?, tentatives_max = ?, sans_code = ?, date_ouverture = ?, date_fermeture = ?
          WHERE id_quiz = ? AND id_createur = ?'
     );
     $updateQuiz->execute([
@@ -84,6 +85,8 @@ try {
         $quiz['description'],
         $quiz['tentatives_max'],
         $quiz['sans_code'],
+        $quiz['date_ouverture'],
+        $quiz['date_fermeture'],
         $idQuiz,
         $userId,
     ]);
@@ -127,6 +130,8 @@ try {
     }
 
     $pdo->commit();
+
+    sync_statuts_quiz($pdo);
 
     echo json_encode([
         'success' => true,
