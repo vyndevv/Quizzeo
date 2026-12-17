@@ -591,6 +591,7 @@ window.startCreateForm = function (role) {
         if (!quizForm.reportValidity()) return;
 
         submitBtn.disabled = true;
+        let redirecting = false;
 
         fetch(isEdit ? "/api/update_quiz.php" : "/api/create_quiz.php", {
             method: "POST",
@@ -621,17 +622,16 @@ window.startCreateForm = function (role) {
                     "success"
                 );
 
-                if (isEdit) {
-                    setTimeout(function () {
-                        window.location.href = "dashboard.html";
-                    }, 800);
-                }
+                redirecting = true;
+                setTimeout(function () {
+                    window.location.href = "dashboard.html";
+                }, 800);
             })
             .catch(function () {
                 showToast("Impossible de contacter le serveur.", "error");
             })
             .finally(function () {
-                submitBtn.disabled = false;
+                if (!redirecting) submitBtn.disabled = false;
             });
     });
 };
