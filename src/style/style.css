@@ -875,10 +875,10 @@ a.account-quiz-action {
 /* --- HERO --- */
 .hero {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.95fr 1.05fr;
     gap: 12px;
     align-items: center;
-    max-width: 1240px;
+    max-width: 1280px;
     min-height: calc(100vh - 76px);
     min-height: calc(100svh - 76px);
     margin: 0 auto;
@@ -887,7 +887,7 @@ a.account-quiz-action {
 }
 
 .hero-content {
-    max-width: 620px;
+    max-width: 660px;
     justify-self: end;
 }
 
@@ -895,7 +895,7 @@ a.account-quiz-action {
     color: var(--text-color);
     font-family: "Montserrat", "Fjalla One", sans-serif;
     font-weight: 700;
-    font-size: clamp(32px, 3.2vw, 44px);
+    font-size: clamp(36px, 3.6vw, 50px);
     line-height: 1.1;
     letter-spacing: -0.025em;
 }
@@ -919,7 +919,7 @@ a.account-quiz-action {
     max-width: 52ch;
     color: rgba(28, 33, 56, 0.78);
     font-family: "Montserrat", "Fjalla One", sans-serif;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 300;
     letter-spacing: -0.005em;
     line-height: 1.65;
@@ -936,11 +936,11 @@ a.account-quiz-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 13px 28px;
+    padding: 14px 30px;
     border-radius: 999px;
     text-decoration: none;
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.01em;
     transition: background-color 0.22s ease, border-color 0.22s ease,
