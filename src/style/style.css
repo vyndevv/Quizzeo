@@ -222,10 +222,10 @@ body {
 .account-eyebrow {
     margin: 0 0 14px;
     color: var(--accent-color);
-    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
+    font-family: "Montserrat", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
