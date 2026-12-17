@@ -2218,6 +2218,19 @@ a.account-quiz-action {
     margin-top: 16px;
 }
 
+.dash-results-stats {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    margin-bottom: 18px;
+}
+
+.dash-results-stats .dash-stat {
+    padding: 14px 16px;
+}
+
+.dash-results-stats .dash-stat-value {
+    font-size: 20px;
+}
+
 .dash-results-heading {
     margin: 22px 0 8px;
     color: var(--text-color);

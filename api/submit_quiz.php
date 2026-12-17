@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../algo/accessibilite.php';
+require_once __DIR__ . '/../algo/correction.php';
+require_once __DIR__ . '/../algo/notation.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -41,7 +43,7 @@ try {
 
     // Verrouille le quiz et vérifie qu'il est toujours jouable.
     $stmt = $pdo->prepare(
-        "SELECT id_quiz, titre, type, statut, actif, tentatives_max
+        "SELECT id_quiz, titre, type, statut, actif, tentatives_max, mode_correction, points_negatifs
          FROM quiz
          WHERE id_quiz = ?
          FOR UPDATE"
@@ -90,7 +92,7 @@ try {
 
     // Questions et choix du quiz.
     $stmtQuestions = $pdo->prepare(
-        'SELECT id_question, enonce, type, points
+        'SELECT id_question, enonce, type, points, penalite
          FROM questions
          WHERE id_quiz = ?
          ORDER BY ordre ASC'
@@ -127,7 +129,11 @@ try {
         $idChoixValides[$idChoix] = $idQuestion;
     }
 
-    // Crée la participation (terminée immédiatement, correction immédiate).
+    $estQuizNote = $quiz['type'] === 'note';
+    $modeCorrection = $quiz['mode_correction'] ?: 'strict';
+    $pointsNegatifs = (int) $quiz['points_negatifs'] === 1;
+
+    // Crée la participation (correction immédiate pour les QCM).
     $stmtParticipation = $pdo->prepare(
         "INSERT INTO participations (id_utilisateur, id_quiz, numero_tentative, date_fin, statut)
          VALUES (?, ?, ?, NOW(), 'corrige')"
@@ -146,12 +152,14 @@ try {
 
     $score = 0.0;
     $totalPoints = 0.0;
+    $scoresQuestions = [];
     $correction = [];
 
     foreach ($questions as $question) {
         $idQuestion = (int) $question['id_question'];
         $typeQuestion = $question['type'];
         $points = (float) $question['points'];
+        $penalite = (float) $question['penalite'];
         $totalPoints += $points;
 
         // Question à réponse libre : le texte saisi est enregistré, sans note.
@@ -160,11 +168,13 @@ try {
             $reponseLibre = $texteLibre !== '' ? $texteLibre : null;
 
             $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, $reponseLibre, 0.0]);
+            $scoresQuestions[] = 0.0;
 
             $correction[] = [
                 'id_question' => $idQuestion,
                 'type_question' => 'libre',
                 'id_choix_selectionne' => 0,
+                'id_choix_selectionnes' => [],
                 'id_choix_correct' => 0,
                 'est_correct' => false,
                 'points_obtenus' => 0.0,
@@ -173,49 +183,83 @@ try {
             continue;
         }
 
-        // Réponse envoyée : un identifiant de choix appartenant bien à cette question.
-        $choixChoisi = isset($answers[$idQuestion]) ? (int) $answers[$idQuestion] : 0;
-        if ($choixChoisi <= 0 || ($idChoixValides[$choixChoisi] ?? 0) !== $idQuestion) {
-            $choixChoisi = 0;
+        // Réponses envoyées : on ne garde que des choix appartenant à la question.
+        $brut = $answers[$idQuestion] ?? [];
+        if (!is_array($brut)) {
+            $brut = $brut === null || $brut === '' ? [] : [$brut];
         }
 
-        $estCorrect = false;
-        if ($choixChoisi > 0) {
-            foreach ($choixParQuestion[$idQuestion] ?? [] as $choix) {
-                if ($choix['id_choix'] === $choixChoisi && $choix['est_correct']) {
-                    $estCorrect = true;
-                    break;
-                }
+        $choix = [];
+        foreach ($brut as $valeur) {
+            $idChoix = (int) $valeur;
+            if ($idChoix > 0 && ($idChoixValides[$idChoix] ?? 0) === $idQuestion && !in_array($idChoix, $choix, true)) {
+                $choix[] = $idChoix;
             }
         }
 
-        $pointsObtenus = $estCorrect ? $points : 0.0;
+        $valides = [];
+        $bonnes = [];
+        foreach ($choixParQuestion[$idQuestion] ?? [] as $option) {
+            $valides[] = $option['id_choix'];
+            if ($option['est_correct']) {
+                $bonnes[] = $option['id_choix'];
+            }
+        }
+
+        if ($typeQuestion === 'choix_unique' && count($choix) > 1) {
+            $choix = [$choix[0]];
+        }
+
+        // Calcul des points avec l'algorithme de correction.
+        if ($estQuizNote && count($bonnes) > 0) {
+            $pointsObtenus = correction(
+                $bonnes,
+                $choix,
+                $valides,
+                $points,
+                $penalite,
+                $modeCorrection,
+                $pointsNegatifs
+            );
+        } else {
+            $pointsObtenus = 0.0;
+        }
+
+        $pointsObtenus = round((float) $pointsObtenus, 2);
+        $estCorrect = $estQuizNote && count($bonnes) > 0 && $points > 0 && $pointsObtenus >= $points;
         $score += $pointsObtenus;
+        $scoresQuestions[] = $pointsObtenus;
 
         $stmtReponse->execute([$idParticipation, $idQuestion, $idQuiz, null, $pointsObtenus]);
         $idReponse = (int) $pdo->lastInsertId();
 
-        if ($choixChoisi > 0) {
-            $stmtSelection->execute([$idReponse, $choixChoisi, $idQuestion]);
+        foreach ($choix as $idChoix) {
+            $stmtSelection->execute([$idReponse, $idChoix, $idQuestion]);
         }
 
-        $bonneReponse = 0;
-        foreach ($choixParQuestion[$idQuestion] ?? [] as $choix) {
-            if ($choix['est_correct']) {
-                $bonneReponse = $choix['id_choix'];
-                break;
-            }
-        }
+        $bonneReponse = $bonnes[0] ?? 0;
 
         $correction[] = [
             'id_question' => $idQuestion,
-            'type_question' => 'choix_unique',
-            'id_choix_selectionne' => $choixChoisi,
+            'type_question' => $typeQuestion,
+            'id_choix_selectionne' => $choix[0] ?? 0,
+            'id_choix_selectionnes' => $choix,
             'id_choix_correct' => $bonneReponse,
+            'id_choix_corrects' => $bonnes,
             'est_correct' => $estCorrect,
             'points_obtenus' => $pointsObtenus,
             'points' => $points,
         ];
+    }
+
+    // Note finale sur 20 avec l'algorithme de notation.
+    $noteSur20 = null;
+    if ($estQuizNote) {
+        try {
+            $noteSur20 = notation($scoresQuestions, $totalPoints);
+        } catch (InvalidArgumentException $e) {
+            $noteSur20 = null;
+        }
     }
 
     $pdo->commit();
@@ -225,8 +269,9 @@ try {
         'quiz_type' => $quiz['type'],
         'id_participation' => $idParticipation,
         'numero_tentative' => $numeroTentative,
-        'score' => $score,
-        'total_points' => $totalPoints,
+        'score' => round($score, 2),
+        'total_points' => round($totalPoints, 2),
+        'note_sur_20' => $noteSur20,
         'peut_rejouer' => $peutRejouer,
         'correction' => $correction,
     ]);
@@ -237,4 +282,11 @@ try {
     error_log('Erreur submit_quiz.php : ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Impossible de valider vos réponses.']);
+} catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Erreur submit_quiz.php : ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Impossible de corriger vos réponses.']);
 }

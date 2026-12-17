@@ -44,6 +44,11 @@ window.startCreateForm = function (role) {
     const editId = Number(new URLSearchParams(window.location.search).get("id") || 0);
     const isEdit = editId > 0;
 
+    // Les options de correction concernent uniquement les quiz notés (école).
+    document.querySelectorAll("[data-ecole-only]").forEach(function (el) {
+        el.hidden = !isEcole;
+    });
+
     // Textes adaptés au rôle et au mode (création ou modification).
     const intro = document.querySelector(".create-intro");
     const questionsSub = document.getElementById("questions-sub");
@@ -72,10 +77,17 @@ window.startCreateForm = function (role) {
         questionCard.className = "question-card";
         questionCard.dataset.question = questionCount;
 
-        // École : champ points. Entreprise : choix du type de question.
+        // École : type, barème et pénalité. Entreprise : choix du type de question.
         const optionsHtml = isEcole
             ? `
-                <div class="question-options is-single">
+                <div class="question-options">
+                    <div class="form-group question-type">
+                        <label for="type-${questionCount}">Type de question</label>
+                        <select id="type-${questionCount}" class="question-type-select">
+                            <option value="choix_unique">QCM (une seule bonne réponse)</option>
+                            <option value="choix_multiple">QCM (plusieurs bonnes réponses)</option>
+                        </select>
+                    </div>
                     <div class="form-group question-points">
                         <label for="points-${questionCount}">Points *</label>
                         <input
@@ -87,6 +99,18 @@ window.startCreateForm = function (role) {
                             step="0.5"
                             value="1"
                             required
+                        >
+                    </div>
+                    <div class="form-group question-penalty">
+                        <label for="penalty-${questionCount}">Pénalité</label>
+                        <input
+                            type="number"
+                            id="penalty-${questionCount}"
+                            class="question-penalty-input"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value="0"
                         >
                     </div>
                 </div>
@@ -104,7 +128,7 @@ window.startCreateForm = function (role) {
             `;
 
         const answersHint = isEcole
-            ? "<small>Sélectionnez la bonne réponse.</small>"
+            ? "<small class=\"answers-hint\">Sélectionnez la bonne réponse.</small>"
             : "<small>Les participants choisissent une seule réponse.</small>";
 
         questionCard.innerHTML = `
@@ -153,6 +177,7 @@ window.startCreateForm = function (role) {
 
         // Pour une entreprise, un QCM n'a pas de bonne réponse.
         if (!isEcole) questionCard.classList.add("is-entreprise");
+        else questionCard.classList.add("is-ecole");
 
         questionsContainer.appendChild(questionCard);
 
@@ -164,8 +189,11 @@ window.startCreateForm = function (role) {
             questionCard.querySelector(".question-title").value = question.enonce || "";
 
             if (isEcole) {
+                if (typeSelect) typeSelect.value = question.type === "choix_multiple" ? "choix_multiple" : "choix_unique";
                 const pointsInput = questionCard.querySelector(".question-points-input");
                 if (pointsInput) pointsInput.value = question.points;
+                const penaltyInput = questionCard.querySelector(".question-penalty-input");
+                if (penaltyInput) penaltyInput.value = question.penalite || 0;
             } else if (typeSelect) {
                 typeSelect.value = question.type === "libre" ? "libre" : "choix_unique";
                 typeSelect.dispatchEvent(new Event("change"));
@@ -174,6 +202,8 @@ window.startCreateForm = function (role) {
             (question.propositions || []).forEach(function (proposition) {
                 addAnswer(answersContainer, proposition);
             });
+
+            if (isEcole) applyEcoleType(questionCard);
         } else {
             // Ajout de deux réponses par défaut.
             addAnswer(answersContainer);
@@ -198,21 +228,54 @@ window.startCreateForm = function (role) {
                 updateQuestionNumbers();
             });
 
+        // École : bascule entre choix unique et choix multiple.
+        if (isEcole && typeSelect) {
+            typeSelect.addEventListener("change", function () {
+                applyEcoleType(questionCard);
+            });
+        }
+
         // Entreprise : bascule entre QCM et réponse libre.
-        if (typeSelect) {
+        if (!isEcole && typeSelect) {
             typeSelect.addEventListener("change", function () {
                 const isLibre = typeSelect.value === "libre";
                 questionCard.classList.toggle("is-libre", isLibre);
 
                 questionCard.querySelector(".libre-note").hidden = !isLibre;
 
-                questionCard.querySelectorAll(".answer-input, .correct-radio").forEach(function (el) {
+                questionCard.querySelectorAll(".answer-input, .correct-input").forEach(function (el) {
                     el.disabled = isLibre;
                     if (el.classList.contains("answer-input")) {
                         el.required = !isLibre;
                     }
                 });
             });
+        }
+    }
+
+    // École : adapte l'affichage selon le type de question (unique ou multiple).
+    function applyEcoleType(card) {
+        const select = card.querySelector(".question-type-select");
+        const isMultiple = !!(select && select.value === "choix_multiple");
+        card.classList.toggle("is-multiple", isMultiple);
+
+        const hint = card.querySelector(".answers-hint");
+        if (hint) {
+            hint.textContent = isMultiple
+                ? "Sélectionnez une ou plusieurs bonnes réponses."
+                : "Sélectionnez la bonne réponse.";
+        }
+
+        if (!isMultiple) {
+            const inputs = card.querySelectorAll(".correct-input");
+            let firstChecked = null;
+            inputs.forEach(function (input) {
+                if (input.checked && firstChecked === null) firstChecked = input;
+            });
+            inputs.forEach(function (input) {
+                input.checked = (input === firstChecked);
+            });
+            if (!firstChecked && inputs.length > 0) inputs[0].checked = true;
         }
     }
 
@@ -229,9 +292,8 @@ window.startCreateForm = function (role) {
         answer.innerHTML = `
             <label class="correct-answer">
                 <input
-                    type="radio"
-                    class="correct-radio"
-                    name="correct-${questionCount}"
+                    type="checkbox"
+                    class="correct-input"
                     ${checked}
                     aria-label="Définir cette proposition comme bonne réponse"
                 >
@@ -260,6 +322,20 @@ window.startCreateForm = function (role) {
             answer.querySelector(".answer-input").value = data.texte;
         }
 
+        if (isEcole) {
+            const correctInput = answer.querySelector(".correct-input");
+            correctInput.addEventListener("change", function () {
+                const card = answer.closest(".question-card");
+                const select = card ? card.querySelector(".question-type-select") : null;
+                const isMultiple = !!(select && select.value === "choix_multiple");
+                if (!isMultiple && correctInput.checked) {
+                    container.querySelectorAll(".correct-input").forEach(function (other) {
+                        if (other !== correctInput) other.checked = false;
+                    });
+                }
+            });
+        }
+
         answer.querySelector(".delete-answer")
             .addEventListener("click", function () {
                 if (container.children.length <= 2) {
@@ -267,11 +343,12 @@ window.startCreateForm = function (role) {
                     return;
                 }
 
-                const wasCorrect = answer.querySelector(".correct-radio").checked;
+                const wasCorrect = answer.querySelector(".correct-input").checked;
                 answer.remove();
 
                 if (wasCorrect) {
-                    container.querySelector(".correct-radio").checked = true;
+                    const first = container.querySelector(".correct-input");
+                    if (first) first.checked = true;
                 }
 
                 updateAnswerNumbers(container);
@@ -369,6 +446,10 @@ window.startCreateForm = function (role) {
                 }
 
                 document.getElementById("no-code").checked = !!quiz.sans_code;
+                const modeCorrection = document.getElementById("mode-correction");
+                if (modeCorrection) modeCorrection.value = quiz.mode_correction === "partiel" ? "partiel" : "strict";
+                const pointsNegatifs = document.getElementById("points-negatifs");
+                if (pointsNegatifs) pointsNegatifs.checked = !!quiz.points_negatifs;
                 dateDebut.value = utcSqlToLocalInput(quiz.date_ouverture);
                 dateFin.value = utcSqlToLocalInput(quiz.date_fermeture);
 
@@ -406,6 +487,8 @@ window.startCreateForm = function (role) {
                 ? Number(attemptsLimit.value)
                 : 1,
             sans_code: document.getElementById("no-code").checked,
+            mode_correction: isEcole ? document.getElementById("mode-correction").value : "strict",
+            points_negatifs: isEcole ? document.getElementById("points-negatifs").checked : false,
             date_debut: localInputToUtcSql(dateDebut.value),
             date_fin: localInputToUtcSql(dateFin.value),
             questions: []
@@ -420,16 +503,20 @@ window.startCreateForm = function (role) {
             if (!title) valid = false;
 
             if (isEcole) {
-                // École : question QCM notée avec points et une bonne réponse.
+                // École : question QCM notée avec type, barème, pénalité et bonnes réponses.
+                const ecoleTypeSelect = card.querySelector(".question-type-select");
+                const questionType = ecoleTypeSelect ? ecoleTypeSelect.value : "choix_unique";
                 const points = Number(card.querySelector(".question-points-input").value);
+                const penalite = Number(card.querySelector(".question-penalty-input").value) || 0;
                 if (!(points > 0)) valid = false;
+                if (penalite < 0 || penalite > 100) valid = false;
 
                 const answerData = [];
                 let bonnesReponses = 0;
 
                 card.querySelectorAll(".answer-item").forEach(function (answer) {
                     const value = answer.querySelector(".answer-input").value.trim();
-                    const correct = answer.querySelector(".correct-radio").checked;
+                    const correct = answer.querySelector(".correct-input").checked;
 
                     if (!value) valid = false;
                     if (correct) bonnesReponses++;
@@ -440,12 +527,16 @@ window.startCreateForm = function (role) {
                     });
                 });
 
-                if (answerData.length < 2 || bonnesReponses !== 1) valid = false;
+                if (answerData.length < 2) valid = false;
+                if (questionType === "choix_unique" && bonnesReponses !== 1) valid = false;
+                if (questionType === "choix_multiple" && bonnesReponses < 1) valid = false;
 
                 quizData.questions.push({
                     numero: index + 1,
                     intitule: title,
+                    type: questionType,
                     points: points,
+                    penalite: penalite,
                     propositions: answerData
                 });
                 return;
@@ -485,7 +576,7 @@ window.startCreateForm = function (role) {
         if (!valid) {
             showToast(
                 isEcole
-                    ? "Vérifiez que chaque question a un intitulé, des points et une seule bonne réponse, et que chaque réponse est remplie."
+                    ? "Vérifiez que chaque question a un intitulé, des points, une pénalité valide, les bonnes réponses attendues et que chaque réponse est remplie."
                     : "Vérifiez que chaque question a un intitulé et que toutes les réponses QCM sont remplies.",
                 "error"
             );

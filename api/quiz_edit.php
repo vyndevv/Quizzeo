@@ -29,7 +29,7 @@ try {
 
     // Le quiz doit appartenir à l'utilisateur connecté.
     $stmt = $pdo->prepare(
-        'SELECT id_quiz, titre, description, type, statut, tentatives_max, sans_code, date_ouverture, date_fermeture
+        'SELECT id_quiz, titre, description, type, statut, tentatives_max, sans_code, date_ouverture, date_fermeture, mode_correction, points_negatifs
          FROM quiz
          WHERE id_quiz = ? AND id_createur = ?'
     );
@@ -51,7 +51,7 @@ try {
 
     $questions = [];
     $qStmt = $pdo->prepare(
-        'SELECT id_question, enonce, type, points
+        'SELECT id_question, enonce, type, points, penalite
          FROM questions
          WHERE id_quiz = ?
          ORDER BY ordre ASC'
@@ -80,6 +80,7 @@ try {
             'enonce' => $qRow['enonce'],
             'type' => $qRow['type'],
             'points' => (float) $qRow['points'],
+            'penalite' => (float) $qRow['penalite'],
             'propositions' => $propositions,
         ];
     }
@@ -98,6 +99,8 @@ try {
             'date_ouverture' => $quizRow['date_ouverture'],
             'date_fermeture' => $quizRow['date_fermeture'],
             'sans_code' => (int) $quizRow['sans_code'] === 1,
+            'mode_correction' => $quizRow['mode_correction'],
+            'points_negatifs' => (int) $quizRow['points_negatifs'] === 1,
             'questions' => $questions,
         ],
     ]);

@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../algo/accessibilite.php';
+require_once __DIR__ . '/../algo/classement.php';
+require_once __DIR__ . '/../algo/statistiques.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -182,6 +184,40 @@ try {
     }
     unset($question);
 
+    // Classement (meilleure tentative par participant, égalités gérées) et statistiques.
+    $classement = [];
+    $statistiques = null;
+    $nbTentativesCorrigees = 0;
+
+    if ($quiz['type'] === 'note') {
+        $lignesClassement = classement_sql($pdo, $userId, $idQuiz);
+
+        $noms = [];
+        foreach ($pdo->query('SELECT id_utilisateur, nom, prenom FROM utilisateurs')->fetchAll() as $u) {
+            $noms[(int) $u['id_utilisateur']] = $u;
+        }
+
+        foreach ($lignesClassement as $ligne) {
+            $idUtilisateur = (int) $ligne['id_utilisateur'];
+            $classement[] = [
+                'rang' => (int) $ligne['rang'],
+                'id_utilisateur' => $idUtilisateur,
+                'nom' => $noms[$idUtilisateur]['nom'] ?? '',
+                'prenom' => $noms[$idUtilisateur]['prenom'] ?? '',
+                'numero_tentative' => (int) $ligne['numero_tentative'],
+                'note_sur_20' => (float) $ligne['note'],
+            ];
+        }
+
+        $statistiques = statistiques_sql($pdo, $userId, $idQuiz);
+
+        $stmtCount = $pdo->prepare(
+            'SELECT COUNT(*) FROM v_notes WHERE id_quiz = ? AND note_sur_20 IS NOT NULL'
+        );
+        $stmtCount->execute([$idQuiz]);
+        $nbTentativesCorrigees = (int) $stmtCount->fetchColumn();
+    }
+
     echo json_encode([
         'success' => true,
         'quiz' => [
@@ -193,6 +229,9 @@ try {
             'actif' => (int) $quiz['actif'] === 1,
         ],
         'nb_reponses' => count($participations),
+        'nb_tentatives_corrigees' => $nbTentativesCorrigees,
+        'statistiques' => $statistiques,
+        'classement' => $classement,
         'participations' => $participations,
         'questions' => $questions,
     ]);

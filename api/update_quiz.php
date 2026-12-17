@@ -77,7 +77,7 @@ try {
     }
 
     $updateQuiz = $pdo->prepare(
-        'UPDATE quiz SET titre = ?, description = ?, tentatives_max = ?, sans_code = ?, date_ouverture = ?, date_fermeture = ?
+        'UPDATE quiz SET titre = ?, description = ?, tentatives_max = ?, sans_code = ?, date_ouverture = ?, date_fermeture = ?, mode_correction = ?, points_negatifs = ?
          WHERE id_quiz = ? AND id_createur = ?'
     );
     $updateQuiz->execute([
@@ -87,6 +87,8 @@ try {
         $quiz['sans_code'],
         $quiz['date_ouverture'],
         $quiz['date_fermeture'],
+        $quiz['mode_correction'],
+        $quiz['points_negatifs'],
         $idQuiz,
         $userId,
     ]);
@@ -103,7 +105,7 @@ try {
     $deleteQuestions->execute([$idQuiz]);
 
     $insertQuestion = $pdo->prepare(
-        'INSERT INTO questions (id_quiz, enonce, type, points, ordre) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO questions (id_quiz, enonce, type, points, penalite, ordre) VALUES (?, ?, ?, ?, ?, ?)'
     );
     $insertChoix = $pdo->prepare(
         'INSERT INTO choix_reponses (id_question, texte, est_correct, ordre) VALUES (?, ?, ?, ?)'
@@ -115,6 +117,7 @@ try {
             $question['enonce'],
             $question['type'],
             $question['points'],
+            $question['penalite'],
             $indexQuestion + 1,
         ]);
         $questionId = (int) $pdo->lastInsertId();

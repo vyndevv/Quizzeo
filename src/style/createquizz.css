@@ -354,7 +354,8 @@
 
 /* Limite des tentatives */
 
-.attempts-limit[hidden] {
+.attempts-limit[hidden],
+.setting-item[hidden] {
     display: none;
 }
 
@@ -473,8 +474,19 @@
     grid-template-columns: 160px;
 }
 
+.question-card.is-ecole .question-options {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 110px) minmax(0, 110px);
+    align-items: end;
+}
+
 .question-options .form-group {
     margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+    .question-card.is-ecole .question-options {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Entreprise : pas de bonne réponse dans un QCM de satisfaction */

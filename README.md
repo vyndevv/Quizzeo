@@ -46,11 +46,12 @@ Les quiz peuvent accepter **plusieurs tentatives** ou être rejoints **sans code
 
 - Création de compte et connexion (sessions PHP, mot de passe haché, CAPTCHA simple).
 - Rôles : utilisateur, école, entreprise, administrateur.
-- Création de quiz avec questions, choix et barème.
-- Publication d'un quiz : brouillon → lancé → terminé.
+- Création de quiz avec questions, choix, barème et pénalité par question.
+- Publication d'un quiz : brouillon → lancé → terminé (dates d'ouverture et de fermeture).
 - Participation par code, lien ou QR code, avec vérification du statut et du compte actif.
 - Option « plusieurs tentatives » et option « sans code » (accès direct par le lien).
-- Correction côté serveur et affichage du résultat (score et note sur 20).
+- Correction côté serveur (mode strict ou partiel, points négatifs) et affichage des réponses corrigées, des points obtenus et de la note sur 20.
+- Pour le créateur : classement (meilleure tentative, égalités gérées) et statistiques (moyenne, médiane, meilleure et moins bonne note, tentatives corrigées).
 - Partage d'un quiz depuis la page compte.
 - Suppression d'un quiz terminé par son propriétaire.
 - Interface responsive (HTML/CSS, composants React).
@@ -164,6 +165,8 @@ Quizzeo/
 ├── inscription.html
 ├── rejoindre.html
 ├── resultat.html
+├── config/
+│   └── connexion.php
 ├── algo/
 │   ├── AIDE-MEMOIRE Gary.md
 │   ├── accessibilite.php
@@ -192,6 +195,7 @@ Quizzeo/
 │   ├── me.php
 │   ├── my_participations.php
 │   ├── my_quizzes.php
+│   ├── participation_result.php
 │   ├── profile.php
 │   ├── quiz_by_id.php
 │   ├── quiz_code.php
@@ -333,10 +337,10 @@ Un visiteur non connecté est redirigé vers `connexion.html`.
 ### École (questionnaires notés)
 
 1. Le **Dashboard** liste ses quiz avec leur statut et le nombre de réponses.
-2. **Créer un quiz** : ajoute un titre, des questions QCM, le nombre de points et la bonne réponse.
-3. Le quiz passe de **brouillon** à **lancé**, puis **terminé**.
+2. **Créer un quiz** : ajoute un titre, des questions QCM (choix unique ou multiple), le nombre de points, la pénalité et les bonnes réponses. Choisit le mode de correction (strict ou partiel) et les points négatifs.
+3. Le quiz passe de **brouillon** à **lancé**, puis **terminé** (automatiquement aux dates d'ouverture et de fermeture si elles sont définies).
 4. Partage le quiz par code, lien ou QR code.
-5. Une fois le quiz **terminé**, le Dashboard affiche le nom des participants et leur note sur 20.
+5. Une fois le quiz **terminé**, le Dashboard affiche le classement (meilleure tentative par participant), les statistiques (moyenne, médiane, meilleure et moins bonne note, tentatives corrigées) et le détail des participations.
 6. Un quiz terminé peut être supprimé.
 
 ### Entreprise (questionnaires de satisfaction)
@@ -382,11 +386,12 @@ Les fichiers PHP de `api/` renvoient du JSON.
 | `quiz_validation.php` | Validation des questions et réponses (fichier inclus) |
 | `quiz_results.php` | Résultats d'un quiz terminé (notes ou pourcentages) |
 | `my_participations.php` | Quiz déjà passés par l'utilisateur |
+| `participation_result.php` | Correction détaillée et note d'une participation |
 | `delete_quiz.php` | Suppression d'un quiz terminé |
 | `quiz_code.php` | Code à 6 chiffres d'un quiz |
 | `quiz_by_id.php` | Chargement d'un quiz par son identifiant |
 | `join_quiz.php` | Rejoindre un quiz (code, lien, tentatives) |
-| `submit_quiz.php` | Envoi des réponses et calcul du score |
+| `submit_quiz.php` | Envoi des réponses, correction (algorithme) et note sur 20 |
 
 Les routes de participation exigent une session active.
 Un visiteur non connecté est redirigé vers `connexion.html`.

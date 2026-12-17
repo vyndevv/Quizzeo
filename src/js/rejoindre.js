@@ -67,10 +67,8 @@ function setQuizFeedback(message, type) {
 
 function updateSelectedStyles() {
     document.querySelectorAll(".join-choice").forEach(function (btn) {
-        btn.classList.toggle(
-            "is-selected",
-            answers[Number(btn.dataset.question)] === Number(btn.dataset.choix)
-        );
+        var selection = answers[Number(btn.dataset.question)] || [];
+        btn.classList.toggle("is-selected", selection.indexOf(Number(btn.dataset.choix)) !== -1);
     });
 }
 
@@ -133,7 +131,14 @@ function renderQuiz(data) {
         }
 
         const list = document.createElement("div");
-        list.className = "join-choices";
+        list.className = "join-choices" + (question.type === "choix_multiple" ? " is-multiple" : "");
+
+        if (question.type === "choix_multiple") {
+            const hint = document.createElement("p");
+            hint.className = "join-question-meta";
+            hint.textContent = "Plusieurs réponses possibles.";
+            card.appendChild(hint);
+        }
 
         question.choix.forEach(function (choix) {
             const btn = document.createElement("button");
@@ -145,7 +150,15 @@ function renderQuiz(data) {
 
             btn.addEventListener("click", function () {
                 if (submitting || btn.disabled) return;
-                answers[question.id_question] = choix.id_choix;
+                var current = answers[question.id_question] || [];
+                if (question.type === "choix_multiple") {
+                    var position = current.indexOf(choix.id_choix);
+                    if (position === -1) current.push(choix.id_choix);
+                    else current.splice(position, 1);
+                    answers[question.id_question] = current;
+                } else {
+                    answers[question.id_question] = [choix.id_choix];
+                }
                 updateSelectedStyles();
                 setQuizFeedback("");
             });
@@ -196,7 +209,8 @@ validateBtn.addEventListener("click", function () {
         if (q.type === "libre") {
             return !(reponsesLibres[q.id_question] || "").trim();
         }
-        return !answers[q.id_question];
+        var selection = answers[q.id_question] || [];
+        return !selection.length;
     });
 
     if (manquantes.length > 0) {
@@ -247,9 +261,11 @@ validateBtn.addEventListener("click", function () {
             // Transfère le résultat à la page dédiée et y redirige.
             try {
                 sessionStorage.setItem("quizzeo_result", JSON.stringify({
+                    id_participation: body.id_participation,
                     titre: document.getElementById("join-quiz-title").textContent,
                     quiz_type: body.quiz_type || currentQuizType,
                     score: body.score,
+                    note_sur_20: body.note_sur_20,
                     total_points: body.total_points,
                     bonnes: bonnes,
                     nb_questions: body.correction.length,

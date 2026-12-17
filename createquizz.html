@@ -165,6 +165,35 @@
                         </label>
                     </div>
 
+                    <div class="setting-item" data-ecole-only>
+                        <div>
+                            <h3>Mode de correction</h3>
+                            <p>Strict : les points sont accordés seulement si la réponse est parfaite. Partiel : les points sont proportionnels aux bonnes réponses.</p>
+                        </div>
+
+                        <select id="mode-correction" name="mode_correction" class="setting-control">
+                            <option value="strict">Strict</option>
+                            <option value="partiel">Partiel</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item" data-ecole-only>
+                        <div>
+                            <h3>Points négatifs</h3>
+                            <p>Retirer la pénalité de la question en cas de mauvaise réponse.</p>
+                        </div>
+
+                        <label class="quiz-check" for="points-negatifs">
+                            <input
+                                type="checkbox"
+                                class="quiz-check-input"
+                                id="points-negatifs"
+                                name="points_negatifs"
+                            >
+                            <span class="quiz-check-box"></span>
+                        </label>
+                    </div>
+
                     <div class="setting-item">
                         <div>
                             <h3>Date de début</h3>

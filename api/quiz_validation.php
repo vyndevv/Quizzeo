@@ -72,12 +72,24 @@ function validerQuiz(array $data, bool $estEcole): array
         throw new InvalidArgumentException('La date de fin doit être après la date de début.');
     }
 
+    // Paramètres de correction (quiz noté uniquement).
+    $modeCorrection = 'strict';
+    $pointsNegatifs = 0;
+    if ($estEcole) {
+        $modeCorrection = (string) ($data['mode_correction'] ?? 'strict');
+        if (!in_array($modeCorrection, ['strict', 'partiel'], true)) {
+            throw new InvalidArgumentException('Le mode de correction est invalide.');
+        }
+        $pointsNegatifs = !empty($data['points_negatifs']) ? 1 : 0;
+    }
+
     $questionsValidees = [];
     foreach ($questions as $question) {
         $enonce = trim((string) ($question['intitule'] ?? ''));
         $propositions = $question['propositions'] ?? null;
         $typeQuestion = 'choix_unique';
         $points = 0.0;
+        $penalite = 0.0;
         $choixValides = [];
 
         if ($enonce === '') {
@@ -85,12 +97,23 @@ function validerQuiz(array $data, bool $estEcole): array
         }
 
         if ($estEcole) {
-            // École : QCM noté avec des points et une seule bonne réponse.
+            // École : QCM noté (choix unique ou multiple) avec barème et pénalité.
             $pointsBruts = $question['points'] ?? null;
             if (!is_numeric($pointsBruts) || (float) $pointsBruts < 0.5 || (float) $pointsBruts > 100) {
                 throw new InvalidArgumentException('Chaque question doit avoir un nombre de points entre 0,5 et 100.');
             }
             $points = round((float) $pointsBruts, 2);
+
+            $penaliteBrute = $question['penalite'] ?? 0;
+            if (!is_numeric($penaliteBrute) || (float) $penaliteBrute < 0 || (float) $penaliteBrute > 100) {
+                throw new InvalidArgumentException('Chaque question doit avoir une pénalité entre 0 et 100.');
+            }
+            $penalite = round((float) $penaliteBrute, 2);
+
+            $typeQuestion = (string) ($question['type'] ?? 'choix_unique');
+            if (!in_array($typeQuestion, ['choix_unique', 'choix_multiple'], true)) {
+                throw new InvalidArgumentException('Type de question invalide.');
+            }
 
             if (!is_array($propositions) || count($propositions) < 2 || count($propositions) > 6) {
                 throw new InvalidArgumentException('Chaque question doit avoir entre 2 et 6 réponses.');
@@ -112,8 +135,12 @@ function validerQuiz(array $data, bool $estEcole): array
                 $choixValides[] = ['texte' => $texte, 'correcte' => $correcte];
             }
 
-            if ($bonnesReponses !== 1) {
-                throw new InvalidArgumentException('Chaque question doit avoir une seule bonne réponse.');
+            if ($typeQuestion === 'choix_unique' && $bonnesReponses !== 1) {
+                throw new InvalidArgumentException('Chaque question à choix unique doit avoir une seule bonne réponse.');
+            }
+
+            if ($typeQuestion === 'choix_multiple' && $bonnesReponses < 1) {
+                throw new InvalidArgumentException('Chaque question à choix multiple doit avoir au moins une bonne réponse.');
             }
         } else {
             // Entreprise : QCM de satisfaction (sans bonne réponse) ou réponse libre.
@@ -141,6 +168,7 @@ function validerQuiz(array $data, bool $estEcole): array
             'enonce' => $enonce,
             'type' => $typeQuestion,
             'points' => $points,
+            'penalite' => $penalite,
             'choix' => $choixValides,
         ];
     }
@@ -152,6 +180,8 @@ function validerQuiz(array $data, bool $estEcole): array
         'date_ouverture' => $dateOuverture,
         'date_fermeture' => $dateFermeture,
         'sans_code' => $sansCode ? 1 : 0,
+        'mode_correction' => $modeCorrection,
+        'points_negatifs' => $pointsNegatifs,
         'questions' => $questionsValidees,
     ];
 }

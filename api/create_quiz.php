@@ -45,8 +45,8 @@ try {
     $codeAcces = bin2hex(random_bytes(32));
 
     $insertQuiz = $pdo->prepare(
-        'INSERT INTO quiz (id_createur, titre, description, type, statut, visibilite, code_acces, tentatives_max, sans_code, date_ouverture, date_fermeture)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO quiz (id_createur, titre, description, type, statut, visibilite, code_acces, tentatives_max, sans_code, date_ouverture, date_fermeture, mode_correction, points_negatifs)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $insertQuiz->execute([
         $userId,
@@ -60,11 +60,13 @@ try {
         $quiz['sans_code'],
         $quiz['date_ouverture'],
         $quiz['date_fermeture'],
+        $quiz['mode_correction'],
+        $quiz['points_negatifs'],
     ]);
     $quizId = (int) $pdo->lastInsertId();
 
     $insertQuestion = $pdo->prepare(
-        'INSERT INTO questions (id_quiz, enonce, type, points, ordre) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO questions (id_quiz, enonce, type, points, penalite, ordre) VALUES (?, ?, ?, ?, ?, ?)'
     );
     $insertChoix = $pdo->prepare(
         'INSERT INTO choix_reponses (id_question, texte, est_correct, ordre) VALUES (?, ?, ?, ?)'
@@ -76,6 +78,7 @@ try {
             $question['enonce'],
             $question['type'],
             $question['points'],
+            $question['penalite'],
             $indexQuestion + 1,
         ]);
         $questionId = (int) $pdo->lastInsertId();

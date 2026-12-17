@@ -379,6 +379,55 @@ function renderResults(data) {
 
     resultsBody.innerHTML = "";
 
+    // Quiz noté : statistiques et classement (meilleure tentative par participant).
+    if (isSchool) {
+        var stats = data.statistiques || null;
+        var nbCorrigees = Number(data.nb_tentatives_corrigees) || 0;
+
+        var statsGrid = make("div", "dash-stats dash-results-stats");
+        function addResultStat(label, value) {
+            var card = make("div", "dash-stat");
+            card.appendChild(make("span", "dash-stat-value", value));
+            card.appendChild(make("span", "dash-stat-label", label));
+            statsGrid.appendChild(card);
+        }
+        addResultStat("Moyenne", stats ? formatNote(stats.moyenne) : "—");
+        addResultStat("Médiane", stats ? formatNote(stats.mediane) : "—");
+        addResultStat("Meilleure note", stats ? formatNote(stats.max) : "—");
+        addResultStat("Moins bonne note", stats ? formatNote(stats.min) : "—");
+        addResultStat("Tentatives corrigées", nbCorrigees);
+        resultsBody.appendChild(statsGrid);
+
+        var classement = data.classement || [];
+        resultsBody.appendChild(make("h3", "dash-results-heading", "Classement"));
+        if (classement.length === 0) {
+            resultsBody.appendChild(make("p", "dash-empty", "Aucune tentative corrigée pour ce quiz."));
+        } else {
+            var rankWrap = make("div", "admin-table-wrap");
+            var rankTable = make("table", "admin-table");
+            var rankHead = document.createElement("thead");
+            var rankHeadRow = document.createElement("tr");
+            ["Rang", "Participant", "Tentative", "Note"].forEach(function (label) {
+                rankHeadRow.appendChild(make("th", "", label));
+            });
+            rankHead.appendChild(rankHeadRow);
+            rankTable.appendChild(rankHead);
+
+            var rankBody = document.createElement("tbody");
+            classement.forEach(function (entry) {
+                var tr = document.createElement("tr");
+                tr.appendChild(make("td", "dash-note", entry.rang));
+                tr.appendChild(make("td", "", entry.prenom + " " + entry.nom));
+                tr.appendChild(make("td", "admin-muted", "N° " + entry.numero_tentative));
+                tr.appendChild(make("td", "dash-note", formatNote(entry.note_sur_20)));
+                rankBody.appendChild(tr);
+            });
+            rankTable.appendChild(rankBody);
+            rankWrap.appendChild(rankTable);
+            resultsBody.appendChild(rankWrap);
+        }
+    }
+
     // Tableau des participants.
     if (participations.length === 0) {
         resultsBody.appendChild(make("p", "dash-empty", "Aucune participation pour ce quiz."));
@@ -531,6 +580,9 @@ function renderParticipationList(participations) {
             side.appendChild(makeBadge(formatNote(p.note_sur_20), "is-note"));
             side.appendChild(make("span", "account-quiz-statut",
                 Number(p.score).toFixed(2).replace(".", ",") + " / " + Number(p.total_points).toFixed(2).replace(".", ",") + " pts"));
+            var voir = make("a", "account-quiz-action", "Voir mes réponses");
+            voir.href = "resultat.html?participation=" + p.id_participation;
+            side.appendChild(voir);
         } else {
             side.appendChild(makeBadge("Répondu", "is-termine"));
         }
