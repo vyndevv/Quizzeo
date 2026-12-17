@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . "/../config/connexion.php";
 
-// 1. Requêtes SQL et appel du calcul
+// Requêtes SQL et appel du calcul
 function statistiques_sql($pdo,$uid,$qid) {
     proprietaire($pdo,$uid,$qid);
     $rows = lignes($pdo,'SELECT note_sur_20 FROM v_notes
@@ -9,8 +9,7 @@ function statistiques_sql($pdo,$uid,$qid) {
     return statistiques(array_column($rows,'note_sur_20'));
 }
 
-// 2. Logique algorithmique (testable sans MySQL)
-// Statistiques descriptives
+
 function statistiques($notes) {
     $n = count($notes);
     if ($n == 0) { return null; }
