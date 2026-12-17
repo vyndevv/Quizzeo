@@ -39,3 +39,7 @@
 - Enrichissement du readme
 - Création du SUIVI.md et remplissage complet
 - Séparation du js dans un fichier .js hors de l'HTML
+- Implémentation complète de l'algo avec Gary
+- Pleins de modifications de style
+- Mise à jour du repo constament
+- Rédaction complète du SUIVI.md

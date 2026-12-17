@@ -176,3 +176,11 @@ Concernant le choix visuels du site, on a tenté de se rapprocher le plus possib
 ## Points de blocage du projet
 
 Durant ce projet, nous avons pu rencontrer plusieurs blocages que ce soit techniques ou bien même, des cas plus spécifiques. 2 points de blocage peuvent être nottament retenu de notre côté. Le premier point de blocage était celui de la stack choisie qui posait problème. En effet, notre projet tourne sous Vite, cependant, pour effectuer les liaisons avec une base de données, nous avons du utiliser du PHP. Pour connecter les 2, nous avons eu du mal puis nous avons mis en place un proxy dans le serveur Vite qui permet d'envoyer les requêtes directement à notre API. Le second point de blocage qu'on a rencontré était celui de l'identité visuelle du site. Nous avions une base assez solide en terme de design, cependant, on a du complètement adapter notre identité au style du logo qui nous était imposé. On a donc eu de longues discussions sur les couleurs, les polices d'écritures, le thème... Ce qui nous a vraiement bloqué pendant un moment. Concernant le projet en lui-même, on a pas fait face à de gros problèmes. On avait de bonnes sources pour les différents langages (w3schools, kodo, etc...)
+
+## Questions complémentaires pour le client
+
+Apres avoir vu les fonctionnalités présentes dans le site, cela vous a-t'il donné des idées de fonctionnalités supplémentaires à rajouter ?
+
+Trouvez vous qu'on a respecté la direction artistique du logo ?
+
+Est ce que les informations présentes sur le compte administrateur sont assez claires, concises et suffisantes ?
