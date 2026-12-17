@@ -53,7 +53,7 @@ function classement($participants) {
         $participants[$meilleur] = $temp;
     }
 
-    // Attribution des rangs avec gestion des egalites
+    // Attribution des rangs tout en sachant que deux personnes ayant le meme score auront la meme place ( C'est la meritocratie ici)
     $rang = 1;
 
     for ($i = 0; $i < $n; $i++) {
