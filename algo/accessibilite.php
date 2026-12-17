@@ -3,21 +3,21 @@ require_once __DIR__ . "/../api/config.php";
 
 
 function accessibilite_sql($pdo, $uid, $qid) { 
-
+    // Recuperation des dates d'ouverture, de fermeture et le nombre maximal de tentatives autorisees.
     $req = $pdo->prepare('SELECT date_ouverture,
         date_fermeture, tentatives_max
         FROM quiz WHERE id_quiz=?');
-    $req->execute([$qid]); // Valeur ajoutee : on se protege face aux injections sql
+    $req->execute([$qid]); // Valeur ajoutee : on se protege face aux injections sql.
     $quiz = $req->fetch();
 
-    // Nombre de tentatives deja effectuees
+    // On recupere le nombre de tentatives deja faites par l'utilisateur.
     $req = $pdo->prepare('SELECT COUNT(*) AS n
         FROM participations
         WHERE id_quiz=? AND id_utilisateur=?');
     $req->execute([$qid, $uid]);
     $n = $req->fetch();
 
-    // Appel de l'algorithme
+    // On transmet ensuite les infos a la fonction acces_quiz().
     return acces_quiz(
         $quiz['date_ouverture'],
         $quiz['date_fermeture'],
@@ -26,10 +26,7 @@ function accessibilite_sql($pdo, $uid, $qid) {
         gmdate('Y-m-d H:i:s')
     );
 }
-
-// 1 bis. Mise a jour automatique des statuts selon les dates
-// (pas de tache planifiee : on synchronise a chaque requete).
-
+    // On actualise les status des quiz/qcm dans la base de donnees en fonction des dates.
 function sync_statuts_quiz($pdo) {
     // Date de fin atteinte : le quiz est termine.
     $pdo->prepare("UPDATE quiz SET statut = 'termine'
@@ -47,7 +44,7 @@ function sync_statuts_quiz($pdo) {
         ->execute();
 }
 
-// 2. Logique algorithmique
+    // Verifie les conditions et decide si l'utilisateur peut participer au quiz/qcm.
 
 function acces_quiz($date_ouverture, $date_limite,
     $tentatives_max, $nb_tentatives, $maintenant) {
