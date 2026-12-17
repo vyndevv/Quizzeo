@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . "/../config/connexion.php";
 
-// 1. Recuperation des notes dans la BDD
+// On recupere les notes dans la base de donnes 
 
 function classement_sql($pdo, $uid, $qid) {
     proprietaire($pdo, $uid, $qid);
@@ -13,13 +13,13 @@ function classement_sql($pdo, $uid, $qid) {
     return classement($rows);
 }
 
-// 2. Logique algorithmique
+// On conserve la meilleure tentative de chaque utilisateur.
 
 function classement($participants) {
 
     // Conservation de la meilleure tentative par utilisateur
     $meilleures = [];
-
+    // On verifie que l'utilisateur n'a soit pas de note soit que la tentative n est moins bonne que la tentative n+1.
     foreach ($participants as $p) {
         $id = $p['id_utilisateur'];
 
