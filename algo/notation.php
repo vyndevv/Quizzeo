@@ -5,7 +5,7 @@ require_once __DIR__ . "/../config/connexion.php";
 function notation_sql($pdo,$uid,$pid) {
     $p = participation($pdo,$uid,$pid);
     if ($p['statut'] != 'corrige' || $p['type_quiz'] != 'note') {
-        return null;
+        return null; //Si la participation doit etre entierement corrigee ou le questionnaire doit etre de type "note"
     }
     $rows = lignes($pdo, 'SELECT q.points, r.points_obtenus
         FROM questions q LEFT JOIN reponses_utilisateurs r
@@ -19,8 +19,7 @@ function notation_sql($pdo,$uid,$pid) {
     return notation($scores,$total);
 }
 
-// 2. Logique algorithmique (testable sans MySQL)
-// Note finale
+
 function notation($scores, $total_points) {
     if ($total_points < 0) {
         throw new InvalidArgumentException("Total invalide");
