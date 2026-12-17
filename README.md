@@ -26,6 +26,7 @@
 - [Build de production](#build-de-production)
 - [Structure du projet](#structure-du-projet)
 - [Pages](#pages)
+- [Styles](#styles)
 - [Guide d'utilisation](#guide-dutilisation)
 - [API](#api)
 - [Base de données](#base-de-données)
@@ -279,6 +280,18 @@ Le lien `/quiz/<id>` est réécrit vers `rejoindre.html?id=<id>`
 (en développement par Vite, en production par `public/.htaccess` pour Apache).
 La navigation est adaptée au rôle de l'utilisateur connecté (`src/nav.js`).
 Un visiteur non connecté est redirigé vers `connexion.html`.
+
+## Styles
+
+| Fichier | Pages / composant | Rôle |
+| --- | --- | --- |
+| `src/style/style.css` | Toutes les pages | Styles globaux : variables, navbar, boutons, formulaires, dashboard, administration |
+| `src/style/createquizz.css` | `createquizz.html` | Styles de la page de création et de modification d'un quiz |
+| `src/style/rejoindre.css` | `rejoindre.html`, `resultat.html` | Styles de la page pour rejoindre un quiz (code, lien, QR code) |
+| `src/style/resultat.css` | `resultat.html` | Styles de la page de résultat d'une tentative |
+| `src/components/Background/Background.css` | Composant `Background` (toutes les pages) | Fond animé du site |
+| `src/components/CodeSlots/CodeSlots.css` | Composant `CodeSlots` (`rejoindre.html`) | Champs de saisie du code à 6 chiffres |
+| `src/components/StarBorder/StarBorder.css` | Composant `StarBorder` (navbar) | Bouton lumineux de la navbar |
 
 ## Guide d'utilisation
 
