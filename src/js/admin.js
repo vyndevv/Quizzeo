@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 // Page réservée à l'administrateur : sinon retour à la connexion ou au dashboard.
 fetch('/api/me.php', { credentials: 'same-origin' })
     .then(function (res) {
@@ -32,9 +34,9 @@ var STATUTS = {
 var feedback = document.getElementById("admin-feedback");
 
 function setFeedback(message, type) {
-    feedback.textContent = message || "";
-    feedback.classList.toggle("is-success", type === "success");
-    feedback.classList.toggle("is-error", type === "error");
+    feedback.textContent = "";
+    feedback.classList.remove("is-success", "is-error");
+    showToast(message, type);
 }
 
 function formatDate(value) {

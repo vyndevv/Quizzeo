@@ -309,6 +309,7 @@ Un visiteur non connecté est redirigé vers `connexion.html`.
 | `src/js/rejoindre.js` | `rejoindre.html` | Rejoint un quiz par code ou par lien, affiche les questions, envoie les réponses, colore la correction |
 | `src/js/resultat.js` | `resultat.html` | Affiche le score, la note et un message selon le résultat, propose de rejouer |
 | `src/js/admin.js` | `admin.html` | Liste des comptes et des quiz, activation / désactivation |
+| `src/js/toast.js` | Toutes les pages | Affiche les messages (succès, erreur) sous forme de toast temporaire en haut à droite |
 
 ## React (JSX)
 

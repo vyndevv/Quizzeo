@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 // Accès réservé aux utilisateurs connectés.
 document.documentElement.classList.add("auth-pending");
 window.QUIZ_USER_ROLE = null;
@@ -38,7 +40,6 @@ window.startCreateForm = function (role) {
     const questionsContainer = document.getElementById("questions-container");
     const addQuestionBtn = document.getElementById("add-question");
     const quizForm = document.getElementById("quiz-form");
-    const feedback = document.getElementById("form-feedback");
     const submitBtn = quizForm.querySelector(".submit-btn");
     const editId = Number(new URLSearchParams(window.location.search).get("id") || 0);
     const isEdit = editId > 0;
@@ -326,14 +327,12 @@ window.startCreateForm = function (role) {
             })
             .then(function (result) {
                 if (!result.ok || !result.body.success) {
-                    feedback.textContent = result.body.message || "Impossible de charger le quiz.";
-                    feedback.className = "feedback-error";
+                    showToast(result.body.message || "Impossible de charger le quiz.", "error");
                     return;
                 }
 
                 if (!result.body.editable) {
-                    feedback.textContent = result.body.message || "Ce quiz ne peut plus être modifié.";
-                    feedback.className = "feedback-error";
+                    showToast(result.body.message || "Ce quiz ne peut plus être modifié.", "error");
                     return;
                 }
 
@@ -357,8 +356,7 @@ window.startCreateForm = function (role) {
                 submitBtn.disabled = false;
             })
             .catch(function () {
-                feedback.textContent = "Impossible de contacter le serveur.";
-                feedback.className = "feedback-error";
+                showToast("Impossible de contacter le serveur.", "error");
             });
     } else {
         // Première question automatique en création.
@@ -369,14 +367,10 @@ window.startCreateForm = function (role) {
     quizForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
-        feedback.textContent = "";
-        feedback.className = "";
-
         const cards = questionsContainer.querySelectorAll(".question-card");
 
         if (cards.length === 0) {
-            feedback.textContent = "Ajoutez au moins une question.";
-            feedback.className = "feedback-error";
+            showToast("Ajoutez au moins une question.", "error");
             return;
         }
 
@@ -463,10 +457,12 @@ window.startCreateForm = function (role) {
         });
 
         if (!valid) {
-            feedback.textContent = isEcole
-                ? "Vérifiez que chaque question a un intitulé, des points et une seule bonne réponse, et que chaque réponse est remplie."
-                : "Vérifiez que chaque question a un intitulé et que toutes les réponses QCM sont remplies.";
-            feedback.className = "feedback-error";
+            showToast(
+                isEcole
+                    ? "Vérifiez que chaque question a un intitulé, des points et une seule bonne réponse, et que chaque réponse est remplie."
+                    : "Vérifiez que chaque question a un intitulé et que toutes les réponses QCM sont remplies.",
+                "error"
+            );
             return;
         }
 
@@ -491,13 +487,17 @@ window.startCreateForm = function (role) {
             })
             .then(function (result) {
                 if (!result.ok || !result.body.success) {
-                    feedback.textContent = result.body.message || (isEdit ? "Erreur lors de la modification du quiz." : "Erreur lors de la création du quiz.");
-                    feedback.className = "feedback-error";
+                    showToast(
+                        result.body.message || (isEdit ? "Erreur lors de la modification du quiz." : "Erreur lors de la création du quiz."),
+                        "error"
+                    );
                     return;
                 }
 
-                feedback.textContent = result.body.message || (isEdit ? "Quiz modifié avec succès !" : "Quiz créé avec succès !");
-                feedback.className = "feedback-success";
+                showToast(
+                    result.body.message || (isEdit ? "Quiz modifié avec succès !" : "Quiz créé avec succès !"),
+                    "success"
+                );
 
                 if (isEdit) {
                     setTimeout(function () {
@@ -506,8 +506,7 @@ window.startCreateForm = function (role) {
                 }
             })
             .catch(function () {
-                feedback.textContent = "Impossible de contacter le serveur.";
-                feedback.className = "feedback-error";
+                showToast("Impossible de contacter le serveur.", "error");
             })
             .finally(function () {
                 submitBtn.disabled = false;

@@ -32,6 +32,8 @@ var STATUTS = {
     termine: "Terminé"
 };
 
+import { showToast } from "./toast.js";
+
 var NEXT_STATUT = {
     brouillon: { statut: "lance", label: "Publier" },
     lance: { statut: "termine", label: "Clôturer" }
@@ -44,9 +46,9 @@ var countEl = document.getElementById("dash-count");
 var statsEl = document.getElementById("dash-stats");
 
 function setFeedback(message, type) {
-    feedback.textContent = message || "";
-    feedback.classList.toggle("is-success", type === "success");
-    feedback.classList.toggle("is-error", type === "error");
+    feedback.textContent = "";
+    feedback.classList.remove("is-success", "is-error");
+    showToast(message, type);
 }
 
 function formatDate(value) {
@@ -577,6 +579,7 @@ document.addEventListener("keydown", function (event) {
 shareCopy.addEventListener("click", function () {
     function copied() {
         shareCopy.textContent = "Copié !";
+        showToast("Lien copié.", "success");
         setTimeout(function () { shareCopy.textContent = "Copier"; }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {

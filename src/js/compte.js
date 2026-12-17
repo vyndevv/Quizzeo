@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 var ROLES = {
     ecole: "École",
     entreprise: "Entreprise",
@@ -8,9 +10,9 @@ var feedback = document.getElementById("account-feedback");
 var currentUser = null;
 
 function setFeedback(message, type) {
-    feedback.textContent = message || "";
-    feedback.classList.toggle("is-success", type === "success");
-    feedback.classList.toggle("is-error", type === "error");
+    feedback.textContent = "";
+    feedback.classList.remove("is-success", "is-error");
+    showToast(message, type);
 }
 
 // Formate une date MySQL en date lisible en français.
@@ -312,6 +314,7 @@ document.addEventListener("keydown", function (event) {
 shareCopy.addEventListener("click", function () {
     function copied() {
         shareCopy.textContent = "Copié !";
+        showToast("Lien copié.", "success");
         setTimeout(function () { shareCopy.textContent = "Copier"; }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -440,8 +443,7 @@ logoutBtn.addEventListener("click", function () {
             window.location.href = "connexion.html";
         })
         .catch(function () {
-            feedback.textContent = "Impossible de contacter le serveur.";
-            feedback.classList.add("is-error");
+            setFeedback("Impossible de contacter le serveur.", "error");
             logoutBtn.disabled = false;
         });
 });

@@ -18,6 +18,8 @@ document.querySelectorAll(".auth-eye").forEach(function (eye) {
     });
 });
 
+import { showToast } from "./toast.js";
+
 // Envoi du formulaire d'inscription vers l'API PHP.
 var form = document.getElementById("register-form");
 var feedback = document.getElementById("register-feedback");
@@ -65,8 +67,10 @@ form.addEventListener("submit", function (event) {
             });
         })
         .then(function (result) {
-            feedback.textContent = result.json.message || (result.ok ? "Compte créé." : "Une erreur est survenue.");
-            feedback.classList.add(result.ok ? "is-success" : "is-error");
+            showToast(
+                result.json.message || (result.ok ? "Compte créé." : "Une erreur est survenue."),
+                result.ok ? "success" : "error"
+            );
             if (result.ok) {
                 form.reset();
             } else {
@@ -74,8 +78,7 @@ form.addEventListener("submit", function (event) {
             }
         })
         .catch(function () {
-            feedback.textContent = "Impossible de contacter le serveur.";
-            feedback.classList.add("is-error");
+            showToast("Impossible de contacter le serveur.", "error");
         })
         .finally(function () {
             submitBtn.disabled = false;

@@ -2309,3 +2309,56 @@ a.account-quiz-action {
         gap: 14px;
     }
 }
+
+/* --- TOASTS (messages temporaires) --- */
+.toast-container {
+    position: fixed;
+    top: 92px;
+    right: 24px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: #1c2138;
+    color: #ffffff;
+    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    box-shadow: 0 16px 36px rgba(28, 33, 56, 0.28);
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: auto;
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast--success {
+    background: #1a8f4a;
+    box-shadow: 0 16px 36px rgba(26, 143, 74, 0.32);
+}
+
+.toast--error {
+    background: #c8233b;
+    box-shadow: 0 16px 36px rgba(200, 35, 59, 0.32);
+}
+
+@media (max-width: 640px) {
+    .toast-container {
+        top: 86px;
+        left: 16px;
+        right: 16px;
+        max-width: none;
+    }
+}

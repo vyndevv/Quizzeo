@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 // Un administrateur connecté n'a accès qu'à la page admin.html.
 fetch('/api/me.php', { credentials: 'same-origin' }).then(function (res) {
     return res.ok ? res.json() : null;
@@ -49,8 +51,10 @@ form.addEventListener("submit", function (event) {
             });
         })
         .then(function (result) {
-            feedback.textContent = result.json.message || (result.ok ? "Connexion réussie." : "Une erreur est survenue.");
-            feedback.classList.add(result.ok ? "is-success" : "is-error");
+            showToast(
+                result.json.message || (result.ok ? "Connexion réussie." : "Une erreur est survenue."),
+                result.ok ? "success" : "error"
+            );
             if (result.ok) {
                 form.reset();
                 var role = result.json && result.json.user ? result.json.user.role : "";
@@ -58,8 +62,7 @@ form.addEventListener("submit", function (event) {
             }
         })
         .catch(function () {
-            feedback.textContent = "Impossible de contacter le serveur.";
-            feedback.classList.add("is-error");
+            showToast("Impossible de contacter le serveur.", "error");
         })
         .finally(function () {
             submitBtn.disabled = false;

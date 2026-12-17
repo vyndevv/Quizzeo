@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 // Accès réservé aux utilisateurs connectés.
 document.documentElement.classList.add("auth-pending");
 
@@ -42,9 +44,9 @@ function setJoinCode(code) {
 }
 
 function setJoinFeedback(message, type) {
-    joinFeedback.textContent = message || "";
-    joinFeedback.classList.toggle("is-success", type === "success");
-    joinFeedback.classList.toggle("is-error", type === "error");
+    joinFeedback.textContent = "";
+    joinFeedback.classList.remove("is-success", "is-error");
+    showToast(message, type);
 }
 
 const quizFeedback = document.getElementById("quiz-feedback");
@@ -58,9 +60,9 @@ let reponsesLibres = {};
 let submitting = false;
 
 function setQuizFeedback(message, type) {
-    quizFeedback.textContent = message || "";
-    quizFeedback.classList.toggle("is-success", type === "success");
-    quizFeedback.classList.toggle("is-error", type === "error");
+    quizFeedback.textContent = "";
+    quizFeedback.classList.remove("is-success", "is-error");
+    showToast(message, type);
 }
 
 function updateSelectedStyles() {
