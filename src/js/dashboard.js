@@ -427,7 +427,7 @@ function renderResults(data) {
                 var label = make("div", "dash-bar-label");
                 label.appendChild(make("span", "dash-bar-text", choix.texte));
                 if (choix.est_correct) {
-                    label.appendChild(makeBadge("Bonne réponse", "is-lance"));
+                    label.appendChild(makeBadge("Bonne réponse", "is-correct"));
                 }
                 row.appendChild(label);
 
