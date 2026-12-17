@@ -43,7 +43,10 @@ function renderUser(user) {
     setRowText("account-lastname", user.nom);
     setRowText("account-firstname", user.prenom);
     setRowText("account-email", user.email);
-    setRowText("account-role", ROLES[user.role] || user.role);
+    const roleEl = document.getElementById("account-role");
+    roleEl.textContent = ROLES[user.role] || user.role;
+    roleEl.dataset.role = user.role;
+    roleEl.title = ROLES[user.role] || user.role;
     setRowText("account-created", formatDate(user.date_creation));
     setRowText("account-last-login", formatDate(user.derniere_connexion));
     document.getElementById("account-avatar").textContent =
