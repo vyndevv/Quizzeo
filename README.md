@@ -317,3 +317,6 @@ Il contient aussi des vues pour les statistiques (`v_dashboard_quiz`, `v_notes`,
 - **Alessio**
 
 Voir `docs/REPARTITIONS.md` et le dossier `docs/journal/` pour le détail du travail.
+
+La réflexion sur le projet, les choix techniques et les points de blocage sont dans
+[`docs/SUIVI.md`](docs/SUIVI.md).
