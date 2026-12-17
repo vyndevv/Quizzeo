@@ -28,6 +28,7 @@
 - [Pages](#pages)
 - [Styles](#styles)
 - [JavaScript](#javascript)
+- [React (JSX)](#react-jsx)
 - [Guide d'utilisation](#guide-dutilisation)
 - [API](#api)
 - [Base de données](#base-de-données)
@@ -308,6 +309,17 @@ Un visiteur non connecté est redirigé vers `connexion.html`.
 | `src/js/rejoindre.js` | `rejoindre.html` | Rejoint un quiz par code ou par lien, affiche les questions, envoie les réponses, colore la correction |
 | `src/js/resultat.js` | `resultat.html` | Affiche le score, la note et un message selon le résultat, propose de rejouer |
 | `src/js/admin.js` | `admin.html` | Liste des comptes et des quiz, activation / désactivation |
+
+## React (JSX)
+
+| Fichier | Page | Rôle |
+| --- | --- | --- |
+| `src/main.jsx` | Toutes les pages | Point d'entrée React : monte le fond (`Background`) et la navbar (`App`), charge `style.css` |
+| `src/App.jsx` | Toutes les pages (navbar) | Bouton de compte de la navbar (`StarBorder`), mène à `compte.html` ou `connexion.html` selon la session |
+| `src/join-code.jsx` | `rejoindre.html` | Monte le champ de code à 6 chiffres (`CodeSlots`) et expose `window.quizCode` au script de la page |
+| `src/components/Background/Background.jsx` | Toutes les pages | Fond décoratif animé avec parallaxe au pointeur |
+| `src/components/CodeSlots/CodeSlots.jsx` | `rejoindre.html` | Champ de saisie du code en 6 cases, avec animations et états (erreur, succès) |
+| `src/components/StarBorder/StarBorder.jsx` | Navbar | Bouton à bordure lumineuse animée |
 
 ## Guide d'utilisation
 
