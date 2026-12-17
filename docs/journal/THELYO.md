@@ -32,3 +32,10 @@
 - Modification du readme
 - Ajout de la protection de l'index.html par la connexion obligatoire
 - Gestion des comptes actifs et inactifs
+
+## 17 Décembre 2026
+
+- Ajout des toast
+- Enrichissement du readme
+- Création du SUIVI.md et remplissage complet
+- Séparation du js dans un fichier .js hors de l'HTML

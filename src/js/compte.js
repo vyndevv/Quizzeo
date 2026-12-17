@@ -29,16 +29,23 @@ function formatDate(value) {
     }).format(date);
 }
 
+// Remplit une valeur du compte et garde le texte complet au survol.
+function setRowText(id, value) {
+    const el = document.getElementById(id);
+    el.textContent = value;
+    el.title = value;
+}
+
 // Affiche les infos du compte dans la page et dans les formulaires.
 function renderUser(user) {
     currentUser = user;
     document.getElementById("account-name").textContent = user.prenom + " " + user.nom;
-    document.getElementById("account-lastname").textContent = user.nom;
-    document.getElementById("account-firstname").textContent = user.prenom;
-    document.getElementById("account-email").textContent = user.email;
-    document.getElementById("account-role").textContent = ROLES[user.role] || user.role;
-    document.getElementById("account-created").textContent = formatDate(user.date_creation);
-    document.getElementById("account-last-login").textContent = formatDate(user.derniere_connexion);
+    setRowText("account-lastname", user.nom);
+    setRowText("account-firstname", user.prenom);
+    setRowText("account-email", user.email);
+    setRowText("account-role", ROLES[user.role] || user.role);
+    setRowText("account-created", formatDate(user.date_creation));
+    setRowText("account-last-login", formatDate(user.derniere_connexion));
     document.getElementById("account-avatar").textContent =
         (user.prenom.charAt(0) + user.nom.charAt(0)).toUpperCase();
 

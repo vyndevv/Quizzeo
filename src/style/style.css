@@ -266,6 +266,7 @@ body {
 
 .account-details {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin: 24px 0 0;
 }
@@ -273,36 +274,33 @@ body {
 .account-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    gap: 9px;
+    min-width: 0;
+    padding: 9px 10px;
     border-radius: 12px;
     border: 1px solid rgba(28, 33, 56, 0.1);
     background: rgba(255, 255, 255, 0.72);
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.account-row:hover {
-    border-color: rgba(250, 205, 80, 0.5);
-    background: rgba(255, 255, 255, 0.95);
 }
 
 .account-row-icon {
     display: grid;
     place-items: center;
     flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: rgba(250, 205, 80, 0.12);
-    color: var(--accent-color);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid #f0b429;
+    background: linear-gradient(180deg, #ffe089 0%, #f8c63d 100%);
+    color: #c77a00;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 6px rgba(235, 180, 35, 0.22);
 }
 
 .account-row-icon svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.7;
+    stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -316,11 +314,11 @@ body {
 }
 
 .account-row-text dt {
-    color: rgba(28, 33, 56, 0.58);
-    font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    color: rgba(28, 33, 56, 0.7);
+    font-family: "Montserrat", "Oswald", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
 }
 
@@ -328,9 +326,12 @@ body {
     margin: 0;
     color: var(--text-color);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .account-role {
@@ -346,8 +347,26 @@ body {
     letter-spacing: 0.02em;
 }
 
-.account-logout {
+.auth-submit.account-logout {
     margin-top: 22px;
+    background: linear-gradient(180deg, #d9263e 0%, #a31b30 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(200, 35, 59, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.auth-submit.account-logout:hover {
+    background: linear-gradient(180deg, #e63a52 0%, #b82038 100%);
+    box-shadow: 0 14px 32px rgba(200, 35, 59, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.auth-submit.account-logout:active {
+    background: linear-gradient(180deg, #b82038 0%, #8f1526 100%);
+    box-shadow: 0 6px 18px rgba(200, 35, 59, 0.3);
+}
+
+.auth-submit.account-logout:focus-visible {
+    outline: 2px solid #a31b30;
+    outline-offset: 3px;
 }
 
 .account-alt {
@@ -613,60 +632,60 @@ a.account-quiz-action {
 .account-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 18px;
+    gap: 8px;
+    margin-top: 16px;
 }
 
 .account-action {
     display: flex;
     align-items: center;
-    gap: 9px;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
     min-width: 0;
-    padding: 9px 12px;
-    border-radius: 12px;
-    border: 1px solid rgba(28, 33, 56, 0.12);
-    background: rgba(255, 255, 255, 0.72);
-    color: var(--text-color);
+    padding: 12px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f2d165 0%, #e9b931 100%);
+    color: rgb(18, 22, 38);
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
     font-size: 12.5px;
-    font-weight: 600;
-    text-align: left;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 10px 26px rgba(250, 205, 80, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .account-action:hover {
-    border-color: rgba(250, 205, 80, 0.45);
-    background: rgba(250, 205, 80, 0.08);
     transform: translateY(-1px);
+    box-shadow: 0 14px 32px rgba(250, 205, 80, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.account-action:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 18px rgba(250, 205, 80, 0.3);
 }
 
 .account-action.is-active {
-    border-color: rgba(250, 205, 80, 0.6);
-    background: rgba(250, 205, 80, 0.16);
-    color: var(--accent-hover);
+    background: linear-gradient(180deg, #e9b931 0%, #f2d165 100%);
+    color: rgb(18, 22, 38);
+    box-shadow: inset 0 0 0 2px rgba(28, 33, 56, 0.22), 0 10px 26px rgba(250, 205, 80, 0.28);
 }
 
 .account-action:focus-visible {
     outline: 2px solid var(--accent-hover);
-    outline-offset: 2px;
+    outline-offset: 3px;
 }
 
 .account-action-icon {
     display: grid;
     place-items: center;
     flex: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: rgba(250, 205, 80, 0.14);
-    color: var(--accent-color);
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.account-action.is-active .account-action-icon {
-    background: var(--accent-color);
-    color: rgb(18, 22, 38);
+    width: 16px;
+    height: 16px;
+    color: currentColor;
 }
 
 .account-action-icon svg {
@@ -677,6 +696,13 @@ a.account-quiz-action {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+@media (max-width: 520px) {
+    .account-details,
+    .account-actions {
+        grid-template-columns: 1fr;
+    }
 }
 
 .auth-form.account-form {
