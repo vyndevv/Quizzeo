@@ -6,25 +6,25 @@ const DB_HOST = 'mysql-kodo.alwaysdata.net';
 const DB_PORT = '3306';
 const DB_NAME = 'kodo_quizzeo';
 const DB_USER = 'kodo';
-const DB_PASS = 'Qw9XIZshDxoHId4';
+const DB_PASS = 'Qw9XIZshDxoHId4'; // Variable d'environnement !
 
 
 //connexion PDO partagée vers la base de données distante (alwaysdata)
 
 function getDatabase(): PDO
 {
-    static $pdo = null;
+    static $pdo = null; // Evite d'etblir inutilement plusieurs connexions a MySQL pendant une meme requete PHP.
 
     if ($pdo === null) {
         $dsn = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4';
 
         $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, // important pour les try / catch
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,// pour les return sous forme de tableau associatif
+            PDO::ATTR_EMULATE_PREPARES => false, // desactive l'emulation des requets PDO pour faire des requetes preparees natives de MySQL
         ]);
 
-        error_log('ok');
+        error_log('ok');// si la connexiom est faite avec succes
     }
 
     return $pdo;
