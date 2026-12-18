@@ -1,255 +1,195 @@
-# PROJET FINAL - STAG
+# PROJET FINAL – STAG | Quizzeo
 
 **Gary MONTRESOR-TIMPESTA**
 
 # Lundi 14 décembre 2026
 
-## 14h40 — Recherche et réflexion sur l'expérience utilisateur (UX)
+## 14h40 — Analyse du cahier des charges et UX
 
-### 1. Connaître les utilisateurs
+J'ai analysé le cahier des charges afin de m'assurer que les exigences du client soient prises en compte :
 
-J’ai commencé par identifier les différents utilisateurs auxquels Quizzeo s’adresse :
+- Authentification obligatoire, inscription et CAPTCHA.
+- Gestion des rôles et compte administrateur unique.
+- Activation et désactivation des comptes et des quiz.
+- Tableaux de bord, statuts des quiz et nombre de réponses.
+- Création de QCM et de questions libres.
+- Barèmes, correction automatique et consultation des résultats.
+- Pourcentages des réponses aux sondages.
+- Gestion du profil et partage des questionnaires par lien.
+- Respect du logo et de la charte graphique.
 
-- Les écoles, qui souhaitent créer des questionnaires notés pour leurs étudiants.
-- Les entreprises, qui souhaitent créer des questionnaires de satisfaction.
-- Les utilisateurs qui souhaitent simplement répondre ou créer un questionnaire.
+J'ai également effectué des recherches sur l'expérience utilisateur :
 
-L’objectif est de permettre à chaque utilisateur de trouver rapidement ce qu’il recherche sans avoir à parcourir l’intégralité du site.
+- **Loi de Fitts :** faciliter l'accès aux boutons principaux grâce à leur taille et leur position.
+- **Loi de Hick :** limiter le nombre de choix pour faciliter la prise de décision.
 
-### 2. Conception de la page d’accueil
+J'ai proposé deux boutons principaux sur la page d'accueil (« Créer un quiz » et « Répondre à un quiz »), des templates, une FAQ et une redirection vers le questionnaire après authentification.
 
-J’ai réfléchi à l’organisation de la page d’accueil afin de rendre la navigation simple et intuitive.
+## 14h56 — Fonctionnement général du site
 
-J’ai proposé de mettre en avant deux boutons principaux :
-
-- Créer un quiz.
-- Répondre à un quiz.
-
-Les autres fonctionnalités, telles que les exemples de questionnaires, l’aide et le contact, doivent rester accessibles dans un menu sans détourner l’attention des actions principales.
-
-### 3. Application de la loi de Fitts
-
-J’ai étudié la loi de Fitts afin d’améliorer l’accessibilité des boutons principaux.
-
-Cette loi explique qu’un élément est plus facile et rapide à atteindre lorsqu’il est suffisamment grand et proche de la zone d’interaction de l’utilisateur.
-
-J’ai donc proposé de placer les deux boutons principaux au centre de la page d’accueil, avec une taille suffisamment importante, notamment pour les utilisateurs sur mobile.
-
-### 4. Application de la loi de Hick
-
-J’ai également étudié la loi de Hick, qui explique que le temps nécessaire pour prendre une décision augmente avec le nombre de choix proposés.
-
-L’objectif est donc de limiter le nombre d’actions principales visibles simultanément afin de faciliter la navigation et la prise de décision.
-
-### 5. Exemples de questionnaires
-
-J’ai proposé de mettre à disposition des exemples de questionnaires afin que les utilisateurs puissent découvrir les possibilités offertes par Quizzeo avant de créer leur propre quiz.
-
-Deux exemples pourraient être proposés :
-
-- Un QCM noté destiné aux écoles.
-- Un questionnaire de satisfaction destiné aux entreprises.
-
-### 6. Aide et accompagnement des utilisateurs
-
-J’ai réfléchi aux différentes questions que les utilisateurs pourraient se poser :
-
-- Comment créer un questionnaire ?
-- Comment partager un questionnaire ?
-- Comment consulter les résultats ?
-- Quels types de questions sont disponibles ?
-- Comment rejoindre un questionnaire ?
-
-J’ai proposé d’intégrer une FAQ afin de répondre rapidement à ces questions.
-
-### 7. Redirection après connexion
-
-J’ai proposé qu’un utilisateur qui reçoit un lien vers un questionnaire puisse être automatiquement redirigé vers celui-ci après sa connexion, sans avoir à rechercher de nouveau le lien.
-
----
-
-## 14h56 — Réflexion sur le fonctionnement général du site
-
-J’ai réfléchi au parcours utilisateur, depuis la connexion jusqu’à la création ou la participation à un questionnaire.
-
-L’utilisateur devra tout d’abord se connecter ou créer un compte pour accéder aux fonctionnalités du site.
-
-J’ai également proposé plusieurs rubriques :
-
-- Voir les différents quiz.
-- Consulter les templates disponibles.
-- Accéder à une rubrique d’aide.
-- Contacter l’équipe de Quizzeo.
-
-### Étapes de création d’un questionnaire
-
-J’ai établi une première liste des fonctionnalités nécessaires à la création d’un questionnaire :
-
-- Choisir de partir d’un template ou de partir de zéro.
-- Ajouter, modifier ou supprimer des questions.
-- Définir les propositions de réponses.
-- Déterminer les bonnes et les mauvaises réponses.
-- Attribuer un nombre de points différent à chaque question.
-- Autoriser ou non les points négatifs.
-- Personnaliser éventuellement l’apparence du questionnaire.
-- Définir une date et une heure d’ouverture et de fermeture du questionnaire.
+J'ai réfléchi au parcours utilisateur et aux fonctionnalités complémentaires : points négatifs, modes de correction, limites de tentatives, visibilité, personnalisation et dates d'ouverture et de fermeture des questionnaires.
 
 # Mardi 15 décembre 2026
 
-## 12h23 — Développement des premiers algorithmes
+## Conception et développement de la base de données
 
-J’ai commencé à développer les premiers algorithmes nécessaires au fonctionnement de Quizzeo.
+J'ai personnellement conçu et développé la base de données MySQL de Quizzeo.
 
-### Algorithme d’accessibilité
+Contrairement au stockage par fichiers prévu initialement, MySQL permet de centraliser les données, de garantir leur cohérence et de faciliter les relations, les requêtes et les traitements algorithmiques.
 
-J’ai créé un fichier accessibilite.php permettant de déterminer si un utilisateur est autorisé à répondre à un questionnaire.
+J'ai créé huit tables :
 
-Cet algorithme a pour objectif de vérifier plusieurs conditions :
+- `utilisateurs` : comptes, rôles et état des utilisateurs.
+- `quiz` : questionnaires et paramètres.
+- `questions` : questions et barèmes.
+- `choix_reponses` : propositions et bonnes réponses.
+- `participations` : tentatives des participants.
+- `reponses_utilisateurs` : réponses et points obtenus.
+- `reponses_selectionnees` : choix des participants.
+- `acces_quiz` : autorisations d'accès.
 
-- La connexion de l’utilisateur.
-- L’état du compte utilisateur.
-- L’état du questionnaire.
-- Les dates d’ouverture et de fermeture.
-- La visibilité du questionnaire.
-- Le nombre de tentatives autorisées.
-- La présence éventuelle d’une invitation ou d’un lien d’accès valide.
+J'ai défini les clés primaires, les clés étrangères et les contraintes d'intégrité.
 
-L’objectif est d’empêcher un utilisateur de répondre à un questionnaire lorsqu’il ne remplit pas les conditions définies par son créateur.
+Nous avons également choisi d'accorder les mêmes fonctionnalités de création et de participation aux écoles, entreprises et simples utilisateurs, tout en conservant un rôle administrateur distinct.
 
-### Algorithme de classement
+## 12h23 — Développement de mes premiers algorithmes
 
-J’ai également créé un fichier classement.php permettant de classer les utilisateurs ayant répondu à un questionnaire noté.
-
-Cet algorithme permet de trier les participants selon leurs notes, de la meilleure à la moins bonne, et de leur attribuer un rang.
-
-J’ai également pris en compte la gestion des égalités afin que deux participants ayant obtenu la même note puissent avoir le même rang.
-
-### Réflexion sur les autres algorithmes
-
-J’ai commencé à réfléchir aux autres traitements algorithmiques qui pourraient être utiles au projet, notamment la correction automatique, la notation, les statistiques, la génération de questionnaires et l’analyse des résultats.
+- **`accessibilite.php` :** vérification des conditions permettant à un utilisateur de participer à un questionnaire.
+- **`classement.php` :** classement des participants selon leurs notes, avec gestion des égalités et des différentes tentatives.
 
 # Mercredi 16 décembre 2026
 
-## 1. Poursuite du développement des algorithmes
+## Développement de mes trois autres algorithmes
 
-J’ai poursuivi le développement des algorithmes de Quizzeo afin de compléter les deux premiers algorithmes réalisés précédemment.
+- **`correction.php` :** correction automatique des QCM, modes strict et partiel, pénalités et points négatifs.
+- **`notation.php` :** conversion des points obtenus en une note sur 20.
+- **`statistiques.php` :** calcul de la moyenne, de la médiane, de l'écart-type, du minimum et du maximum.
 
-J’ai choisi de développer les algorithmes directement en PHP afin de faciliter leur intégration au site et leur communication avec la base de données.
+J'ai choisi PHP natif afin de faciliter leur intégration au backend et leur communication avec MySQL.
 
-### Algorithme de correction — correction.php
+## Travail collaboratif avec Thelyo
 
-Permet de corriger les réponses des participants en comparant les réponses sélectionnées avec les bonnes réponses. Il prend également en compte le barème, les modes de correction et les éventuelles pénalités.
+J'ai également participé au développement ou à la relecture de neuf algorithmes complémentaires :
 
-### Algorithme de notation — notation.php
+- Difficulté et discrimination.
+- Génération et génération pondérée.
+- Mélange de Fisher-Yates.
+- Progression et recommandation.
+- Répétition espacée et révision adaptative.
 
-Permet de calculer la note finale du participant à partir des points obtenus et du nombre maximal de points du questionnaire.
+## Communication avec la base de données
 
-### Algorithme de difficulté — difficulte.php
+J'ai utilisé PDO et les requêtes préparées afin de sécuriser les échanges avec MySQL.
 
-Permet de déterminer la difficulté d’une question en fonction du taux de réussite des participants.
+J'ai organisé mes algorithmes autour de deux fonctions : une fonction SQL et une fonction de calcul indépendante.
 
-### Algorithme de discrimination — discrimination.php
+## Développement de quatre vues SQL
 
-Permet d’analyser si une question distingue efficacement les participants ayant obtenu de bons résultats de ceux ayant rencontré davantage de difficultés.
+- `v_dashboard_quiz` : informations des tableaux de bord.
+- `v_notes` : scores et notes sur 20.
+- `v_difficulte_questions` : taux de réussite des questions.
+- `v_statistiques_choix` : statistiques des réponses sélectionnées.
 
-### Algorithme de génération — generation.php
+Ces vues permettent de centraliser les requêtes et de faciliter l'exploitation des résultats.
 
-Permet de sélectionner aléatoirement un nombre défini de questions.
+## Documentation et GitHub
 
-### Algorithme de génération pondérée — generation_ponderee.php
+J'ai créé le fichier `AIDE-MEMOIRE Gary.md` pour documenter mes algorithmes.
 
-Permet de sélectionner aléatoirement des questions en prenant en compte un poids attribué à chacune d’entre elles.
+Conformément au cahier des charges, j'ai publié mes contributions avec des commits individuels et traçables.
 
-### Algorithme de mélange — melange.php
+J'ai résolu plusieurs problèmes liés à l'identité Git, à l'authentification et à la synchronisation du dépôt grâce à la configuration Git, au token d'authentification et à la commande `git pull --rebase origin main`.
 
-Permet de mélanger les questions et les propositions de réponses grâce à l’algorithme de Fisher-Yates.
+# Jeudi 17 décembre 2026
 
-### Algorithme de progression — progression.php
+## Recentrage du développement algorithmique
 
-Permet d’analyser l’évolution des résultats d’un utilisateur au fil de ses différentes tentatives.
+Nous avons réduit le nombre d'algorithmes de 14 à 5 afin de simplifier le projet et de privilégier les fonctionnalités essentielles.
 
-### Algorithme de recommandation — recommandation.php
+Les cinq algorithmes conservés correspondent à mes développements personnels.
 
-Permet de recommander des questionnaires à un utilisateur en fonction des questionnaires qu’il a précédemment réalisés.
+### Accessibilité
 
-### Algorithme de répétition espacée — repetition_espacee.php
+- Vérification des dates d'ouverture et de fermeture.
+- Vérification du nombre maximum de tentatives.
+- Synchronisation des statuts des questionnaires.
+- Complexité du calcul PHP : O(1).
 
-Permet de déterminer la prochaine date de révision en fonction des résultats obtenus précédemment.
+### Classement
 
-### Algorithme de révision adaptative — revision_adaptative.php
+- Conservation de la meilleure tentative par participant.
+- Tri par sélection dans l'ordre décroissant.
+- Gestion des égalités : 1, 2, 2, 4.
+- Complexité du tri : O(n²).
 
-Permet de donner la priorité aux questions sur lesquelles un utilisateur rencontre régulièrement des difficultés.
+### Correction
 
-### Algorithme de statistiques — statistiques.php
+- Vérification de la validité des réponses.
+- Correction stricte : principe du tout ou rien.
+- Correction partielle : attribution proportionnelle des points.
 
-Permet de calculer différentes statistiques à partir des notes des participants, notamment la moyenne, la médiane et la variance.
+**S = P × (b / B) − m × p**
 
-Au total, 14 algorithmes ont été développés pour répondre aux différents besoins du projet.
+La pénalité détermine combien de points sont retirés, tandis que les points négatifs déterminent si le score peut descendre sous zéro.
 
-## 2. Communication avec la base de données
+J'ai également utilisé les transactions SQL (`beginTransaction`, `commit`, `rollBack`) et les exceptions pour garantir la cohérence des données.
 
-J’ai travaillé sur la liaison entre mes algorithmes PHP et la base de données MySQL.
+## Intégration au site
 
-J’ai utilisé PDO afin de permettre aux fonctions PHP de communiquer directement avec la base de données.
+J'ai participé à l'intégration de mes algorithmes aux API PHP à l'aide de Freebuff.
 
-J’ai également utilisé des requêtes SQL préparées afin de sécuriser la transmission des paramètres et de limiter les risques d’injection SQL.
+J'ai étudié les interactions entre le frontend, le backend, mes algorithmes et ma base de données.
 
-J’ai choisi de conserver, lorsque cela est nécessaire, deux fonctions dans un même fichier :
+# Vendredi 18 décembre 2026
 
-- Une fonction réalisant le traitement algorithmique.
-- Une fonction récupérant les informations nécessaires dans la base de données.
+## Relecture et approfondissement technique
 
-Cette organisation permet de séparer les calculs des requêtes SQL tout en facilitant l’utilisation des algorithmes par les autres membres du groupe.
+J'ai terminé la relecture de mes cinq algorithmes.
 
-## 3. Utilisation des vues SQL
+### Notation
 
-J’ai travaillé sur quatre vues SQL permettant de simplifier la récupération des informations dans la base de données.
+**N = max(0, somme des scores) / total des points × 20**
 
-- **v_dashboard_quiz :** récupération des informations nécessaires au tableau de bord des créateurs de questionnaires.
-- **v_notes :** récupération des scores et des notes sur 20 des participants.
-- **v_difficulte_questions :** récupération des informations concernant la difficulté des questions.
-- **v_statistiques_choix :** récupération des statistiques concernant les réponses sélectionnées.
+J'ai approfondi les jointures `LEFT JOIN`, la prévention des divisions par zéro et la programmation défensive.
 
-Ces vues permettent de centraliser certaines requêtes SQL, d’éviter la répétition du code et de faciliter la récupération des données par les algorithmes.
+Complexité du calcul : O(n).
 
-## 4. Documentation de mes algorithmes
+### Statistiques
 
-J’ai créé un fichier nommé « AIDE-MEMOIRE Gary.md » dans le dossier algo.
+J'ai revu les calculs de moyenne, de médiane, de variance et d'écart-type.
 
-Ce fichier contient la signification des variables communes ainsi que les variables propres à chacun des 14 algorithmes.
+Contrairement au classement, les statistiques prennent en compte toutes les tentatives notées.
 
-Par exemple :
+## Relecture du backend
 
-- $pdo : connexion à la base de données.
-- $uid : identifiant de l’utilisateur.
-- $qid : identifiant du questionnaire.
-- $pid : identifiant de la participation.
+Je me suis assuré de la prise en compte des exigences d'authentification, de CAPTCHA et de gestion des rôles en étudiant notamment :
 
-J’ai décidé de créer cette documentation afin de permettre aux autres membres du groupe de comprendre plus facilement mon code et d’intégrer mes algorithmes dans leurs différentes pages.
+- `captcha.php` : génération aléatoire d'une addition et stockage du résultat en session.
+- `config.php` : connexion centralisée à MySQL via PDO.
+- `requireActiveUser()` : vérification de la session et de l'état du compte.
+- `requireRole()` : contrôle des autorisations selon le rôle.
 
-Cette documentation me permettra également de retrouver rapidement la signification de mes variables lors de futures modifications.
+J'ai également approfondi les sessions, les cookies, les exceptions et les codes HTTP.
 
-## 5. Mise en ligne sur GitHub
+J'ai identifié des pistes d'amélioration concernant la robustesse du CAPTCHA et le stockage sécurisé des identifiants MySQL.
 
-J’ai travaillé sur la publication de mes algorithmes dans le dépôt GitHub du groupe.
+## Documentation et préparation de la soutenance
 
-J’ai choisi de réaliser un commit individuel pour chaque algorithme afin de conserver un historique précis de mon travail et de faciliter le suivi des modifications.
+J'ai actualisé mon aide-mémoire technique, commenté mes algorithmes et préparé la présentation de mes contributions.
 
-J’ai rencontré plusieurs problèmes techniques :
+J'ai notamment approfondi les notions de complexité algorithmique, de transactions SQL, de sécurité et de communication entre PHP et MySQL.
 
-- Un problème d’attribution des commits à mon compte GitHub.
-- Un problème d’authentification lors de l’envoi des fichiers.
-- Un problème de synchronisation entre mon dépôt local et le dépôt distant.
+# Bilan personnel
 
-J’ai corrigé la configuration de mon identité Git, utilisé un token d’authentification GitHub et configuré le stockage des identifiants dans le trousseau de mon Mac.
+Mes principales contributions au projet Quizzeo sont :
 
-J’ai également utilisé la commande git pull --rebase origin main afin de récupérer les modifications de mes collègues avant de publier mon travail, sans écraser leurs modifications.
+- La conception et le développement de la base de données MySQL : **8 tables et 4 vues SQL**.
+- Le développement personnel de **5 algorithmes**.
+- Le développement collaboratif ou la relecture de 9 algorithmes complémentaires avec Thelyo.
+- Les recherches sur l'expérience utilisateur.
+- La vérification de la prise en compte du cahier des charges.
+- L'intégration et la documentation technique.
 
-## 6. Prochaines étapes
+Ce projet m'a permis d'appliquer mes connaissances en mathématiques et en algorithmique au développement web, tout en approfondissant mes compétences en PHP, SQL, PDO et GitHub.
 
-- Tester les algorithmes avec la base de données définitive.
-- Vérifier les différents cas particuliers.
-- Vérifier la cohérence des données transmises aux fonctions.
-- Accompagner mes collègues dans l’intégration des algorithmes.
-- Corriger et optimiser les algorithmes si nécessaire.
-- Mettre à jour la documentation technique.
+Les vérifications restantes concernent les tests fonctionnels, les cas particuliers et l'intégration complète de la correction manuelle des réponses libres.
