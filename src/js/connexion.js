@@ -24,6 +24,7 @@ var form = document.getElementById("login-form");
 var feedback = document.getElementById("login-feedback");
 var submitBtn = form.querySelector(".auth-submit");
 
+// Envoi des identifiants à l'API puis redirection selon le rôle.
 form.addEventListener("submit", function (event) {
     event.preventDefault();
     feedback.textContent = "";
@@ -34,6 +35,7 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
+    // Bloque le bouton pendant l'envoi.
     submitBtn.disabled = true;
 
     fetch("/api/login.php", {

@@ -1,3 +1,4 @@
+/* Champ de code à 6 chiffres, affiché comme une rangée de cases (composant React). */
 .code-slots {
   position: relative;
   display: inline-block;
@@ -10,6 +11,7 @@
     inset 0 0 0 1px light-dark(rgb(0 0 0 / 6%), transparent),
     0 3px 8px rgb(0 0 0 / 6%);
 }
+/* Contour quand le champ a le focus clavier ou est actif. */
 .code-slots[data-focused] {
   outline: 1px solid color-mix(in srgb, var(--cs-ink) 18%, transparent);
   outline-offset: 1px;
@@ -18,6 +20,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Rangée interne : c'est elle qui reçoit le clic et le clavier. */
 .code-slots__row {
   position: relative;
   isolation: isolate;
@@ -33,6 +36,7 @@
 .code-slots__row[data-status='success'] {
   cursor: default;
 }
+/* Vrai champ <input> invisible, posé par-dessus les cases pour capter la saisie. */
 .code-slots__input {
   position: absolute;
   inset: 0;
@@ -51,6 +55,7 @@
   -webkit-appearance: none;
   appearance: none;
 }
+/* Cases alignées horizontalement avec un petit espace. */
 .code-slots__cells {
   display: flex;
   gap: var(--cs-gap);
@@ -68,6 +73,7 @@
   display: grid;
   place-items: center;
 }
+/* Une case : fond, coins arrondis et chiffre centré. */
 .code-slots__slot {
   position: relative;
   flex: 1;
@@ -105,6 +111,7 @@
   background: var(--cs-ink);
   opacity: 0.24;
 }
+/* Chiffre affiché dans la case. */
 .code-slots__digit {
   position: absolute;
   inset: 0;
@@ -116,6 +123,7 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* Curseur clignotant dans la case active. */
 .code-slots__caret {
   position: absolute;
   top: 28%;
@@ -142,6 +150,7 @@
     opacity: 0;
   }
 }
+/* Texte réservé aux lecteurs d'écran : caché à l'œil. */
 .code-slots__sr {
   position: absolute;
   width: 1px;
@@ -153,6 +162,7 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Respecte le réglage « réduire les animations » du système. */
 @media (prefers-reduced-motion: reduce) {
   .code-slots__slot {
     transition: none;

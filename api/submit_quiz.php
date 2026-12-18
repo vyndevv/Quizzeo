@@ -5,22 +5,26 @@ require_once __DIR__ . '/../algo/accessibilite.php';
 require_once __DIR__ . '/../algo/correction.php';
 require_once __DIR__ . '/../algo/notation.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // L'administrateur ne répond pas aux quiz.
 $user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
+// L'envoi des réponses se fait avec la méthode POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
     exit;
 }
 
+// Lecture des réponses envoyées en JSON, ou à défaut en formulaire.
 $data = json_decode(file_get_contents('php://input'), true);
 if (!is_array($data)) {
     $data = $_POST;
 }
 
+// On récupère le quiz, les réponses aux QCM et les réponses libres.
 $userId = (int) $user['id_utilisateur'];
 $idQuiz = (int) ($data['id_quiz'] ?? 0);
 $answers = $data['answers'] ?? [];
@@ -30,12 +34,14 @@ if (!is_array($reponsesLibres)) {
     $reponsesLibres = [];
 }
 
+// Demande incomplète ou mal formée.
 if ($idQuiz <= 0 || !is_array($answers)) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Requête invalide.']);
     exit;
 }
 
+// Tout l'envoi se fait dans une transaction : tout est enregistré ou rien ne l'est.
 try {
     $pdo = getDatabase();
     sync_statuts_quiz($pdo);
@@ -129,7 +135,8 @@ try {
         $idChoixValides[$idChoix] = $idQuestion;
     }
 
-    $estQuizNote = $quiz['type'] === 'note';
+    // Paramètres utilisés pour corriger le quiz.
+$estQuizNote = $quiz['type'] === 'note';
     $modeCorrection = $quiz['mode_correction'] ?: 'strict';
     $pointsNegatifs = (int) $quiz['points_negatifs'] === 1;
 
@@ -150,6 +157,7 @@ try {
          VALUES (?, ?, ?)'
     );
 
+    // On prépare les requêtes et on parcourt chaque question pour enregistrer la réponse et calculer les points.
     $score = 0.0;
     $totalPoints = 0.0;
     $scoresQuestions = [];
@@ -262,8 +270,10 @@ try {
         }
     }
 
+    // Tout est enregistré : on valide la transaction.
     $pdo->commit();
 
+    // On renvoie le score, la note sur 20 et la correction détaillée.
     echo json_encode([
         'success' => true,
         'quiz_type' => $quiz['type'],
@@ -275,6 +285,7 @@ try {
         'peut_rejouer' => $peutRejouer,
         'correction' => $correction,
     ]);
+// Erreur SQL : on annule l'envoi et on journalise l'erreur.
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
@@ -282,6 +293,7 @@ try {
     error_log('Erreur submit_quiz.php : ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Impossible de valider vos réponses.']);
+// Autre erreur, par exemple pendant la correction : on annule tout.
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

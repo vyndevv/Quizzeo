@@ -22,6 +22,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
 
 (function () {
     const STORAGE_KEY = "quizzeo_result";
+    // Résultat laissé en session par la page « Rejoindre un quiz ».
     let sessionResult = null;
 
     try {
@@ -31,6 +32,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
     }
 
     const params = new URLSearchParams(window.location.search);
+    // Identifiant de participation : priorité au paramètre d'URL, sinon session.
     let idParticipation = Number(params.get("participation") || 0);
     if (!idParticipation && sessionResult && sessionResult.id_participation) {
         idParticipation = Number(sessionResult.id_participation) || 0;
@@ -42,6 +44,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         return;
     }
 
+    // Formate une note /20 ou des points avec deux décimales à la française.
     function formatNote(value) {
         if (value === null || value === undefined) return "—";
         const nombre = Number(value);
@@ -49,6 +52,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         return nombre.toFixed(2).replace(".", ",");
     }
 
+    // Formate des points sans zéro inutile (ex. 2,5).
     function formatPoints(value) {
         if (value === null || value === undefined) return "—";
         const nombre = Number(value);
@@ -56,6 +60,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         return nombre.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
     }
 
+    // Crée un élément avec une classe et un texte échappé.
     function make(tag, className, text) {
         const el = document.createElement(tag);
         if (className) el.className = className;
@@ -179,6 +184,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         message.classList.toggle("is-perfect", ratio >= 1);
     }
 
+    // Affiche le bouton « Rejouer » si le quiz accepte encore une tentative.
     function renderReplay(data) {
         const peutRejouer = data.peut_rejouer;
         const code = data.code;
@@ -192,6 +198,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         }
     }
 
+    // Charge le résultat et la correction depuis l'API de participation.
     if (idParticipation) {
         fetch("/api/participation_result.php?id_participation=" + encodeURIComponent(idParticipation), {
             credentials: "same-origin"

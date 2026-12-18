@@ -22,6 +22,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         window.location.replace("connexion.html");
     });
 
+// Éléments du formulaire de code et de la page.
 const joinForm = document.getElementById("join-form");
 const joinSubmit = document.getElementById("join-submit");
 const joinFeedback = document.getElementById("join-feedback");
@@ -43,6 +44,7 @@ function setJoinCode(code) {
     else window.__pendingJoinCode = currentCode;
 }
 
+// Affiche un message de retour sous forme de toast.
 function setJoinFeedback(message, type) {
     joinFeedback.textContent = "";
     joinFeedback.classList.remove("is-success", "is-error");
@@ -65,6 +67,7 @@ function setQuizFeedback(message, type) {
     showToast(message, type);
 }
 
+// Met en surbrillance les choix sélectionnés.
 function updateSelectedStyles() {
     document.querySelectorAll(".join-choice").forEach(function (btn) {
         var selection = answers[Number(btn.dataset.question)] || [];
@@ -202,6 +205,7 @@ function applyCorrection(correction) {
     });
 }
 
+// Validation des réponses : vérifie que tout est rempli puis envoie à l'API.
 validateBtn.addEventListener("click", function () {
     if (submitting || !currentQuizId) return;
 
@@ -286,6 +290,7 @@ validateBtn.addEventListener("click", function () {
 });
 
 
+// Envoi du code à 6 chiffres pour rejoindre le quiz.
 joinForm.addEventListener("submit", function (event) {
     event.preventDefault();
     setJoinFeedback("");

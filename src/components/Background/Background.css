@@ -19,6 +19,7 @@
     transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Halo jaune en haut à droite, qui bouge lentement. */
 .bg-glow--warm {
     top: -24vmax;
     right: -24vmax;
@@ -29,6 +30,7 @@
     animation: bg-drift-warm 28s ease-in-out infinite alternate;
 }
 
+/* Halo violet en bas à gauche, qui bouge lentement. */
 .bg-glow--indigo {
     bottom: -28vmax;
     left: -18vmax;
@@ -39,6 +41,7 @@
     animation: bg-drift-indigo 36s ease-in-out infinite alternate;
 }
 
+/* Animations de déplacement des deux halos. */
 @keyframes bg-drift-warm {
     from {
         transform: translate3d(0, 0, 0) scale(1);
@@ -78,6 +81,7 @@
     background-size: 140px 140px;
 }
 
+/* Respecte le réglage « réduire les animations » du système. */
 @media (prefers-reduced-motion: reduce) {
     .bg-glow {
         animation: none;

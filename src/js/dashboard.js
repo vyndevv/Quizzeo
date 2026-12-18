@@ -20,12 +20,14 @@ fetch("/api/me.php", { credentials: "same-origin" })
         window.location.replace("connexion.html");
     });
 
+// Libellés lisibles des rôles.
 var ROLES = {
     ecole: "École",
     entreprise: "Entreprise",
     utilisateur: "Utilisateur"
 };
 
+// Libellés des statuts et passage au statut suivant (brouillon → lancé → terminé).
 var STATUTS = {
     brouillon: "Brouillon",
     lance: "Lancé",
@@ -39,18 +41,21 @@ var NEXT_STATUT = {
     lance: { statut: "termine", label: "Clôturer" }
 };
 
+// Zone de retour, liste et zone de statistiques de la page.
 var currentUser = null;
 var feedback = document.getElementById("dash-feedback");
 var listEl = document.getElementById("dash-list");
 var countEl = document.getElementById("dash-count");
 var statsEl = document.getElementById("dash-stats");
 
+// Affiche un message de retour sous forme de toast.
 function setFeedback(message, type) {
     feedback.textContent = "";
     feedback.classList.remove("is-success", "is-error");
     showToast(message, type);
 }
 
+// Formate une date MySQL en date et heure lisibles en français.
 function formatDate(value) {
     if (!value) return "—";
     var date = new Date(value.replace(" ", "T"));
@@ -64,6 +69,7 @@ function formatDate(value) {
     }).format(date);
 }
 
+// Formate une date MySQL en date lisible sans l'heure.
 function formatShortDate(value) {
     if (!value) return "—";
     var date = new Date(value.replace(" ", "T"));
@@ -75,6 +81,7 @@ function formatShortDate(value) {
     }).format(date);
 }
 
+// Formate une note /20 à la française.
 function formatNote(value) {
     if (value === null || value === undefined) return "—";
     var nombre = Number(value);
@@ -82,6 +89,7 @@ function formatNote(value) {
     return nombre.toFixed(2).replace(".", ",") + " / 20";
 }
 
+// Crée un élément avec une classe et un texte échappé.
 function make(tag, className, text) {
     var el = document.createElement(tag);
     if (className) el.className = className;
@@ -89,10 +97,12 @@ function make(tag, className, text) {
     return el;
 }
 
+// Crée un badge de statut.
 function makeBadge(text, className) {
     return make("span", "dash-badge " + className, text);
 }
 
+// Ajoute une carte de statistique dans la grille.
 function addStat(label, value) {
     var card = make("div", "dash-stat");
     card.appendChild(make("span", "dash-stat-value", value));
@@ -111,12 +121,14 @@ function logout(button) {
         });
 }
 
+// Crée un lien ou un bouton d'action pour le haut de page.
 function heroLink(text, href, primary) {
     var link = make("a", "dash-btn" + (primary ? " dash-btn-primary" : ""), text);
     link.href = href;
     return link;
 }
 
+// Crée un bouton d'action pour le haut de page.
 function heroButton(text, handler) {
     var button = make("button", "dash-btn", text);
     button.type = "button";
@@ -160,6 +172,7 @@ function initDashboard(user) {
 }
 
 // ---------- Propriétaire : mes quiz ----------
+// Charge la liste des quiz du propriétaire connecté.
 function loadMyQuizzes() {
     listEl.innerHTML = "";
     listEl.appendChild(make("p", "account-quizzes-empty", "Chargement de vos quiz…"));
@@ -180,6 +193,7 @@ function loadMyQuizzes() {
         });
 }
 
+// Résume les quiz du propriétaire en cartes de statistiques.
 function renderStatsOwner(quizzes) {
     statsEl.innerHTML = "";
     var lances = quizzes.filter(function (q) { return q.statut === "lance"; }).length;
@@ -191,6 +205,7 @@ function renderStatsOwner(quizzes) {
     addStat("Réponses reçues", reponses);
 }
 
+// Affiche chaque quiz avec ses actions : résultats, modifier, publier/clôturer, partager, supprimer.
 function renderQuizList(quizzes) {
     listEl.innerHTML = "";
     countEl.textContent = quizzes.length + (quizzes.length > 1 ? " quiz" : " quiz");
@@ -275,6 +290,7 @@ function renderQuizList(quizzes) {
     });
 }
 
+// Change le statut d'un quiz (publier ou clôturer).
 function changeQuizStatut(idQuiz, statut, button) {
     fetch("/api/update_quiz_status.php", {
         method: "POST",
@@ -302,6 +318,7 @@ function changeQuizStatut(idQuiz, statut, button) {
         });
 }
 
+// Supprime un quiz terminé.
 function deleteQuiz(idQuiz, button) {
     fetch("/api/delete_quiz.php", {
         method: "POST",
@@ -343,6 +360,7 @@ document.querySelectorAll("[data-results-close]").forEach(function (el) {
     el.addEventListener("click", closeResults);
 });
 
+// Ouvre la fenêtre de résultats d'un quiz.
 function openResults(quiz) {
     resultsTitle.textContent = "Résultats — " + quiz.titre;
     resultsSub.textContent = "Chargement des résultats…";
@@ -367,6 +385,7 @@ function openResults(quiz) {
         });
 }
 
+// Affiche les résultats : classement et stats (école), participants, répartition par question et réponses libres.
 function renderResults(data) {
     var quiz = data.quiz || {};
     var participations = data.participations || [];
@@ -514,6 +533,7 @@ function renderResults(data) {
 }
 
 // ---------- Utilisateur : mes participations ----------
+// Charge les participations du participant connecté.
 function loadMyParticipations() {
     listEl.innerHTML = "";
     listEl.appendChild(make("p", "account-quizzes-empty", "Chargement de vos participations…"));
@@ -534,6 +554,7 @@ function loadMyParticipations() {
         });
 }
 
+// Résume les participations en cartes de statistiques.
 function renderStatsUser(participations) {
     statsEl.innerHTML = "";
     var quizIds = {};
@@ -550,6 +571,7 @@ function renderStatsUser(participations) {
     addStat("Moyenne /20", moyenne);
 }
 
+// Affiche chaque participation avec la note et le lien vers ses réponses.
 function renderParticipationList(participations) {
     listEl.innerHTML = "";
     countEl.textContent = participations.length + (participations.length > 1 ? " participations" : " participation");
@@ -594,6 +616,7 @@ function renderParticipationList(participations) {
 }
 
 // ---------- Fenêtre de partage ----------
+// Ouvre la fenêtre de partage : QR code, lien et code du quiz.
 var shareModal = document.getElementById("share-modal");
 var shareQr = document.getElementById("share-qr");
 var shareLink = document.getElementById("share-link");
@@ -628,6 +651,7 @@ document.addEventListener("keydown", function (event) {
     if (!resultsModal.hidden) closeResults();
 });
 
+// Copie le lien de partage dans le presse-papiers.
 shareCopy.addEventListener("click", function () {
     function copied() {
         shareCopy.textContent = "Copié !";
@@ -644,6 +668,7 @@ shareCopy.addEventListener("click", function () {
 });
 
 // ---------- Démarrage ----------
+// Charge le compte connecté puis affiche le tableau de bord adapté à son rôle.
 fetch("/api/me.php", { credentials: "same-origin" })
     .then(function (res) {
         if (!res.ok) {

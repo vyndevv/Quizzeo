@@ -1,3 +1,4 @@
+/* Page pour rejoindre un quiz : conteneur centré au-dessus du fond animé. */
 .join-page {
     width: min(820px, 90%);
     margin: 0 auto;
@@ -11,7 +12,7 @@
 }
 
 /* INTRODUCTION */
-
+/* En-tête : titre et phrase d'explication. */
 .join-heading {
     text-align: center;
     margin-bottom: 40px;
@@ -42,7 +43,7 @@
 }
 
 /* CARTE DU CODE */
-
+/* Carte qui contient le formulaire du code à 6 chiffres. */
 .join-card {
     max-width: 520px;
     margin: 0 auto;
@@ -94,6 +95,7 @@
         0 2px 6px rgba(28, 33, 56, 0.06);
 }
 
+/* Bouton de validation du code. */
 .join-submit {
     display: inline-flex;
     align-items: center;
@@ -122,6 +124,7 @@
     transform: none;
 }
 
+/* Message d'erreur ou de succès sous le formulaire. */
 .join-feedback {
     margin: 0;
     min-height: 20px;
@@ -139,7 +142,7 @@
 }
 
 /* QUESTIONS DU QUIZ */
-
+/* En-tête du quiz rejoint : titre, description et nombre de questions. */
 .join-quiz-head {
     margin-bottom: 28px;
     text-align: center;
@@ -181,11 +184,13 @@
     font-weight: 600;
 }
 
+/* Liste des questions du quiz. */
 .join-questions {
     display: grid;
     gap: 18px;
 }
 
+/* Carte d'une question, sur le même style en verre que le reste du site. */
 .join-question {
     padding: 26px 28px;
     border-radius: 20px;
@@ -230,6 +235,7 @@
     line-height: 1.45;
 }
 
+/* Choix QCM : boutons empilés les uns sous les autres. */
 .join-choices {
     display: grid;
     gap: 10px;
@@ -262,12 +268,14 @@
     cursor: default;
 }
 
+/* Choix sélectionné par le participant (jaune). */
 .join-choice.is-selected {
     border-color: var(--accent-color);
     background: rgba(250, 205, 80, 0.22);
     box-shadow: 0 0 0 2px rgba(250, 205, 80, 0.35);
 }
 
+/* Après correction : bonne réponse en vert, mauvaise en rouge. */
 .join-choice.is-correct {
     border-color: #1f8a4c;
     background: rgba(31, 138, 76, 0.12);
@@ -281,6 +289,7 @@
     color: #a31b30;
 }
 
+/* Zone de texte pour une question à réponse libre. */
 .join-libre {
     width: 100%;
     padding: 12px 16px;
@@ -301,6 +310,7 @@
     box-shadow: 0 0 0 2px rgba(250, 205, 80, 0.35);
 }
 
+/* Bouton de validation des réponses en bas des questions. */
 .join-actions {
     display: flex;
     flex-direction: column;
@@ -317,6 +327,7 @@
     min-width: 240px;
 }
 
+/* Adaptations pour mobile. */
 @media (max-width: 640px) {
     .join-page {
         padding: 40px 0 70px;

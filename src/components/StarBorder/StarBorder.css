@@ -1,3 +1,4 @@
+/* Bouton / lien avec une bordure lumineuse animée (composant React). */
 .star-border {
   position: relative;
   isolation: isolate;
@@ -18,6 +19,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Calque derrière le bouton : contour de base. */
 .star-border::before {
   content: '';
   position: absolute;
@@ -28,6 +30,7 @@
   pointer-events: none;
 }
 
+/* Variante « anneau » : le contour est un dégradé découpé par un masque. */
 .star-border--ring::before {
   box-sizing: border-box;
   padding: var(--star-border-thickness);
@@ -43,6 +46,7 @@
   mask-composite: exclude;
 }
 
+/* Lumière qui suit le pointeur autour du bouton. */
 .star-border__light {
   position: absolute;
   top: -48px;
@@ -58,6 +62,7 @@ a.star-border {
   cursor: pointer;
 }
 
+/* Contour visible au clavier et état désactivé. */
 .star-border:focus-visible {
   outline: 2px solid var(--star-border-track);
   outline-offset: 3px;

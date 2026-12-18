@@ -18,6 +18,7 @@ fetch('/api/me.php', { credentials: 'same-origin' })
         window.location.replace('connexion.html');
     });
 
+// Libellés lisibles des rôles pour les tableaux.
 var ROLES = {
     ecole: "École",
     entreprise: "Entreprise",
@@ -25,12 +26,14 @@ var ROLES = {
     admin: "Administrateur"
 };
 
+// Libellés lisibles des statuts de quiz.
 var STATUTS = {
     brouillon: "Brouillon",
     lance: "Lancé",
     termine: "Terminé"
 };
 
+// Zone de retour de la page : le message est aussi affiché en toast.
 var feedback = document.getElementById("admin-feedback");
 
 function setFeedback(message, type) {
@@ -39,6 +42,7 @@ function setFeedback(message, type) {
     showToast(message, type);
 }
 
+// Formate une date MySQL en date lisible en français.
 function formatDate(value) {
     if (!value) return "—";
     var date = new Date(value.replace(" ", "T"));
@@ -52,6 +56,7 @@ function formatDate(value) {
     }).format(date);
 }
 
+// Crée une cellule de tableau avec un texte échappé (textContent).
 function cell(text) {
     var td = document.createElement("td");
     td.textContent = text;
@@ -87,6 +92,7 @@ function toggleEntity(payload, button) {
         });
 }
 
+// Construit le tableau des utilisateurs avec un bouton Activer/Désactiver.
 function renderUsers(users, currentId) {
     var body = document.getElementById("admin-users-body");
     document.getElementById("admin-users-count").textContent =
@@ -141,6 +147,7 @@ function renderUsers(users, currentId) {
     });
 }
 
+// Construit le tableau des quiz avec un bouton Activer/Désactiver.
 function renderQuizzes(quizzes) {
     var body = document.getElementById("admin-quizzes-body");
     document.getElementById("admin-quizzes-count").textContent =
@@ -189,6 +196,7 @@ function renderQuizzes(quizzes) {
     });
 }
 
+// Charge les utilisateurs et les quiz depuis l'API d'administration.
 function loadAdmin() {
     fetch("/api/admin.php", { credentials: "same-origin" })
         .then(function (res) {
@@ -219,8 +227,10 @@ function loadAdmin() {
         });
 }
 
+// Premier chargement de la page.
 loadAdmin();
 
+// Déconnexion : détruit la session puis revient à la connexion.
 var logoutBtn = document.getElementById("logout-btn");
 logoutBtn.addEventListener("click", function () {
     logoutBtn.disabled = true;

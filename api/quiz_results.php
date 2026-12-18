@@ -5,17 +5,20 @@ require_once __DIR__ . '/../algo/accessibilite.php';
 require_once __DIR__ . '/../algo/classement.php';
 require_once __DIR__ . '/../algo/statistiques.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // Seuls les rôles école et entreprise consultent les résultats de leurs quiz.
 $user = requireRole(['ecole', 'entreprise']);
 
+// Les résultats se consultent avec la méthode GET.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
     exit;
 }
 
+// On récupère l'identifiant du quiz dans l'URL.
 $idQuiz = (int) ($_GET['id_quiz'] ?? 0);
 if ($idQuiz <= 0) {
     http_response_code(400);
@@ -25,6 +28,7 @@ if ($idQuiz <= 0) {
 
 $userId = (int) $user['id_utilisateur'];
 
+// On met les statuts à jour selon les dates, puis on charge les résultats du quiz.
 try {
     $pdo = getDatabase();
     sync_statuts_quiz($pdo);
@@ -38,12 +42,14 @@ try {
     $stmt->execute([$idQuiz]);
     $quiz = $stmt->fetch();
 
+    // Quiz inexistant.
     if (!$quiz) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Quiz introuvable.']);
         exit;
     }
 
+    // Un créateur ne voit que les résultats de ses propres quiz.
     if ((int) $quiz['id_createur'] !== $userId) {
         http_response_code(403);
         echo json_encode(['success' => false, 'message' => 'Vous ne pouvez pas consulter les résultats de ce quiz.']);
@@ -91,7 +97,7 @@ try {
         ];
     }
 
-    // Questions du quiz.
+    // Questions du quiz, avec leurs choix et leurs réponses libres.
     $stmt = $pdo->prepare(
         'SELECT id_question, enonce, type, points, ordre
          FROM questions
@@ -176,6 +182,7 @@ try {
         ];
     }
 
+    // On ajoute à chaque question ses réponses et ses statistiques.
     foreach ($questions as &$question) {
         $idQuestion = $question['id_question'];
         $question['nb_reponses'] = $nbParQuestion[$idQuestion] ?? 0;
@@ -218,6 +225,7 @@ try {
         $nbTentativesCorrigees = (int) $stmtCount->fetchColumn();
     }
 
+    // On renvoie les résultats complets au navigateur.
     echo json_encode([
         'success' => true,
         'quiz' => [
@@ -235,6 +243,7 @@ try {
         'participations' => $participations,
         'questions' => $questions,
     ]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur quiz_results.php : ' . $e->getMessage());
     http_response_code(500);

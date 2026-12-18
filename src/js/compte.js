@@ -1,14 +1,17 @@
 import { showToast } from "./toast.js";
 
+// Libellés lisibles des rôles.
 var ROLES = {
     ecole: "École",
     entreprise: "Entreprise",
     utilisateur: "Utilisateur"
 };
 
+// Zone de retour de la page et utilisateur connecté.
 var feedback = document.getElementById("account-feedback");
 var currentUser = null;
 
+// Affiche un message de retour sous forme de toast.
 function setFeedback(message, type) {
     feedback.textContent = "";
     feedback.classList.remove("is-success", "is-error");
@@ -86,6 +89,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
         setFeedback("Impossible de contacter le serveur.", "error");
     });
 
+// Libellés des statuts et passage au statut suivant (brouillon → lancé → terminé).
 var STATUTS = {
     brouillon: "Brouillon",
     lance: "Lancé",
@@ -321,6 +325,7 @@ document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !shareModal.hidden) closeShare();
 });
 
+// Copie le lien de partage dans le presse-papiers.
 shareCopy.addEventListener("click", function () {
     function copied() {
         shareCopy.textContent = "Copié !";
@@ -414,6 +419,7 @@ function submitProfileForm(form, payload, successMessage) {
         });
 }
 
+// Envoi du formulaire des informations du compte.
 var identityForm = document.getElementById("identity-form");
 identityForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -429,6 +435,7 @@ identityForm.addEventListener("submit", function (event) {
     );
 });
 
+// Envoi du formulaire de changement de mot de passe.
 var passwordForm = document.getElementById("password-form");
 passwordForm.addEventListener("submit", function (event) {
     event.preventDefault();

@@ -2,17 +2,20 @@
 
 require_once __DIR__ . '/config.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // L'administrateur n'a accès qu'à ses deux actions : il ne modifie pas de profil.
 $user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
+// Le profil se modifie avec la méthode POST.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
     exit;
 }
 
+// Lecture des données envoyées, en formulaire ou en JSON.
 $data = $_POST;
 
 if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
@@ -22,12 +25,14 @@ if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
     }
 }
 
+// L'action choisit ce que l'on modifie : les informations ou le mot de passe.
 $userId = (int) $user['id_utilisateur'];
 $action = (string) ($data['action'] ?? 'info');
 
 try {
     $pdo = getDatabase();
 
+    // Action « info » : modification du nom, du prénom et de l'e-mail.
     if ($action === 'info') {
         $nom = trim((string) ($data['nom'] ?? ''));
         $prenom = trim((string) ($data['prenom'] ?? ''));
@@ -39,12 +44,14 @@ try {
             exit;
         }
 
+        // L'adresse e-mail doit être valide.
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Adresse e-mail invalide.']);
             exit;
         }
 
+        // On vérifie que l'e-mail n'est pas déjà utilisé par un autre compte.
         $check = $pdo->prepare('SELECT id_utilisateur FROM utilisateurs WHERE email = ? AND id_utilisateur <> ?');
         $check->execute([$email, $userId]);
         if ($check->fetch()) {
@@ -53,6 +60,7 @@ try {
             exit;
         }
 
+        // On met à jour la base puis la session pour garder les informations à jour.
         $update = $pdo->prepare('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id_utilisateur = ?');
         $update->execute([$nom, $prenom, $email, $userId]);
 
@@ -69,6 +77,7 @@ try {
         exit;
     }
 
+    // Action « password » : modification du mot de passe.
     if ($action === 'password') {
         $current = (string) ($data['current_password'] ?? '');
         $new = (string) ($data['new_password'] ?? '');
@@ -80,18 +89,21 @@ try {
             exit;
         }
 
+        // Le nouveau mot de passe doit contenir au moins 8 caractères.
         if (mb_strlen($new) < 8) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Le nouveau mot de passe doit contenir au moins 8 caractères.']);
             exit;
         }
 
+        // Les deux nouveaux mots de passe doivent être identiques.
         if ($new !== $confirm) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Les nouveaux mots de passe ne correspondent pas.']);
             exit;
         }
 
+        // On vérifie d'abord le mot de passe actuel.
         $stmt = $pdo->prepare('SELECT mot_de_passe_hash FROM utilisateurs WHERE id_utilisateur = ?');
         $stmt->execute([$userId]);
         $row = $stmt->fetch();
@@ -102,6 +114,7 @@ try {
             exit;
         }
 
+        // Le nouveau mot de passe est haché avant d'être enregistré.
         $hash = password_hash($new, PASSWORD_DEFAULT);
         $update = $pdo->prepare('UPDATE utilisateurs SET mot_de_passe_hash = ? WHERE id_utilisateur = ?');
         $update->execute([$hash, $userId]);
@@ -110,8 +123,10 @@ try {
         exit;
     }
 
+    // Aucune action connue n'a été demandée.
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Action inconnue.']);
+// Erreur de base de données : on gère le cas d'un e-mail déjà pris, sinon erreur serveur.
 } catch (PDOException $e) {
     if ($action === 'info' && $e->getCode() === '23000') {
         http_response_code(409);

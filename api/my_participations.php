@@ -2,10 +2,13 @@
 
 require_once __DIR__ . '/config.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
+// Seul un utilisateur connecté et actif peut voir ses participations.
 $user = requireActiveUser();
 
+// La lecture des participations se fait avec la méthode GET.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
@@ -14,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 $userId = (int) $user['id_utilisateur'];
 
+// On récupère les quiz rejoints par l'utilisateur, avec leur score et leur note sur 20.
 try {
     $pdo = getDatabase();
     $stmt = $pdo->prepare(
@@ -41,6 +45,7 @@ try {
     );
     $stmt->execute([$userId]);
 
+    // Mise en forme des résultats pour le navigateur.
     $participations = [];
     foreach ($stmt->fetchAll() as $row) {
         $participations[] = [
@@ -57,7 +62,9 @@ try {
         ];
     }
 
+    // On renvoie la liste des participations.
     echo json_encode(['success' => true, 'participations' => $participations]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur my_participations.php : ' . $e->getMessage());
     http_response_code(500);

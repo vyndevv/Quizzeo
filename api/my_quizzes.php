@@ -4,11 +4,13 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_code.php';
 require_once __DIR__ . '/../algo/accessibilite.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // Seuls les rôles école et entreprise ont des quiz.
 $user = requireRole(['ecole', 'entreprise']);
 
+// La liste des quiz se lit avec la méthode GET.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
@@ -17,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 $userId = (int) $user['id_utilisateur'];
 
+// Met à jour les statuts selon les dates, puis charge les quiz du créateur.
 try {
     $pdo = getDatabase();
     sync_statuts_quiz($pdo);
@@ -33,6 +36,7 @@ try {
          ORDER BY q.date_creation DESC'
     );
     $stmt->execute([$userId]);
+    // Mise en forme des quiz avec le nombre de questions, de réponses et de participants.
     $quizzes = [];
 
     foreach ($stmt->fetchAll() as $row) {
@@ -49,11 +53,14 @@ try {
             'nb_reponses' => (int) $row['nb_reponses'],
             'nb_participants' => (int) $row['nb_participants'],
             'sans_code' => (int) $row['sans_code'] === 1,
+            // Le code à 6 chiffres n'est affiché que pour un quiz publié.
             'code' => $row['statut'] === 'lance' ? quizCodeFromAccess($row['code_acces']) : null,
         ];
     }
 
+    // On renvoie la liste des quiz au navigateur.
     echo json_encode(['success' => true, 'quizzes' => $quizzes]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur my_quizzes.php : ' . $e->getMessage());
     http_response_code(500);

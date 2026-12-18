@@ -32,6 +32,7 @@ fetch("/api/me.php", { credentials: "same-origin" })
     });
 
 // Prépare le formulaire selon le rôle : école (QCM noté) ou entreprise (satisfaction).
+// Le formulaire reste caché (classe auth-pending) tant que le rôle n'est pas connu.
 window.startCreateForm = function (role) {
     if (window.createFormStarted) return;
     window.createFormStarted = true;
@@ -43,6 +44,8 @@ window.startCreateForm = function (role) {
     const submitBtn = quizForm.querySelector(".submit-btn");
     const editId = Number(new URLSearchParams(window.location.search).get("id") || 0);
     const isEdit = editId > 0;
+
+    // Mode création ou modification : on adapte les textes de la page.
 
     // Les options de correction concernent uniquement les quiz notés (école).
     document.querySelectorAll("[data-ecole-only]").forEach(function (el) {
@@ -253,7 +256,8 @@ window.startCreateForm = function (role) {
         }
     }
 
-    // École : adapte l'affichage selon le type de question (unique ou multiple).
+            // École : adapte l'affichage selon le type de question (unique ou multiple).
+        // En choix unique, une seule bonne réponse reste cochée.
     function applyEcoleType(card) {
         const select = card.querySelector(".question-type-select");
         const isMultiple = !!(select && select.value === "choix_multiple");
@@ -406,12 +410,14 @@ window.startCreateForm = function (role) {
             "T" + p(d.getHours()) + ":" + p(d.getMinutes());
     }
 
+    // Tentatives multiples : affiche ou cache la limite de tentatives.
     multipleAttempts.addEventListener("change", function () {
         attemptsContainer.hidden = !this.checked;
         attemptsLimit.required = this.checked;
     });
 
     // Modification : charge le quiz et ses questions existantes.
+    // Création : ajoute une première question vide.
     if (isEdit) {
         submitBtn.disabled = true;
         fetch("/api/quiz_edit.php?id_quiz=" + encodeURIComponent(editId), { credentials: "same-origin" })
@@ -583,6 +589,7 @@ window.startCreateForm = function (role) {
             return;
         }
 
+        // La date de fermeture doit être après la date d'ouverture.
         if (dateDebut.value && dateFin.value && new Date(dateFin.value) <= new Date(dateDebut.value)) {
             showToast("La date de fin doit être après la date de début.", "error");
             return;
@@ -593,6 +600,7 @@ window.startCreateForm = function (role) {
         submitBtn.disabled = true;
         let redirecting = false;
 
+        // Envoi du quiz à l'API (création ou modification), puis retour au dashboard.
         fetch(isEdit ? "/api/update_quiz.php" : "/api/create_quiz.php", {
             method: "POST",
             credentials: "same-origin",

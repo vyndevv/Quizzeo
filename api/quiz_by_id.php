@@ -5,18 +5,23 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_code.php';
 require_once __DIR__ . '/../algo/accessibilite.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
+// Seul un utilisateur connecté et actif peut utiliser un lien de partage.
 requireActiveUser();
 
+// On récupère l'identifiant du quiz dans l'URL.
 $idQuiz = (int) ($_GET['id'] ?? 0);
 
+// Identifiant absent ou invalide.
 if ($idQuiz <= 0) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Quiz invalide.']);
     exit;
 }
 
+// On cherche un quiz publié et actif, puis on vérifie qu'il accepte le lien direct.
 try {
     $pdo = getDatabase();
     sync_statuts_quiz($pdo);
@@ -28,6 +33,7 @@ try {
     $stmt->execute([$idQuiz]);
     $quiz = $stmt->fetch();
 
+    // Quiz introuvable, non publié ou désactivé.
     if (!$quiz) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => "Ce quiz n'est plus disponible."]);
@@ -41,6 +47,7 @@ try {
         exit;
     }
 
+    // On renvoie le titre et le code à 6 chiffres du quiz.
     echo json_encode([
         'success' => true,
         'quiz' => [
@@ -49,6 +56,7 @@ try {
             'code' => quizCodeFromAccess($quiz['code_acces']),
         ],
     ]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur quiz_by_id.php : ' . $e->getMessage());
     http_response_code(500);

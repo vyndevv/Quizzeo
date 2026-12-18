@@ -4,11 +4,13 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/quiz_code.php';
 require_once __DIR__ . '/../algo/accessibilite.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // L'administrateur ne répond pas aux quiz.
 $user = requireRole(['utilisateur', 'ecole', 'entreprise']);
 
+// Lecture des données envoyées, en formulaire ou en JSON (le code peut aussi venir de l'URL).
 $data = $_POST;
 
 if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
@@ -18,6 +20,7 @@ if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
     }
 }
 
+// On récupère le code et on vérifie qu'il contient bien 6 chiffres.
 $code = trim((string) ($_GET['code'] ?? $data['code'] ?? ''));
 
 if (!preg_match('/^\d{6}$/', $code)) {
@@ -26,6 +29,7 @@ if (!preg_match('/^\d{6}$/', $code)) {
     exit;
 }
 
+// Recherche du quiz correspondant au code parmi les quiz publiés et actifs.
 try {
     $pdo = getDatabase();
     sync_statuts_quiz($pdo);
@@ -38,6 +42,7 @@ try {
     );
     $stmt->execute();
 
+    // Le code à 6 chiffres est calculé à partir du code d'accès de chaque quiz.
     $quizTrouve = null;
     foreach ($stmt->fetchAll() as $row) {
         if (quizCodeFromAccess($row['code_acces']) === $code) {
@@ -46,6 +51,7 @@ try {
         }
     }
 
+    // Aucun quiz ne correspond au code saisi.
     if (!$quizTrouve) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Aucun quiz publié ne correspond à ce code.']);
@@ -74,6 +80,7 @@ try {
         exit;
     }
 
+    // On charge les questions du quiz, dans l'ordre prévu par le créateur.
     $stmtQuestions = $pdo->prepare(
         'SELECT id_question, enonce, type, points, ordre
          FROM questions
@@ -98,6 +105,7 @@ try {
         ];
     }
 
+    // On charge ensuite les choix de réponses de toutes les questions en une requête.
     if (count($questions) > 0) {
         $ids = implode(',', array_map('intval', array_keys($indexParId)));
         $stmtChoix = $pdo->query(
@@ -119,6 +127,7 @@ try {
         }
     }
 
+    // On renvoie le quiz et ses questions pour afficher le formulaire de réponse.
     echo json_encode([
         'success' => true,
         'quiz' => [
@@ -130,6 +139,7 @@ try {
         ],
         'questions' => $questions,
     ]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur join_quiz.php : ' . $e->getMessage());
     http_response_code(500);

@@ -36,6 +36,7 @@ function loadCaptcha() {
 }
 loadCaptcha();
 
+// Vérifie le formulaire, bloque le bouton pendant l'envoi et recharge le captcha en cas d'erreur.
 form.addEventListener("submit", function (event) {
     event.preventDefault();
     feedback.textContent = "";

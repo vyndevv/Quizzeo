@@ -1,5 +1,6 @@
 // Construit les liens de la navigation principale selon le rôle connecté.
 
+// Libellés et adresses des liens de navigation.
 var NAV_LABELS = {
     accueil: "Accueil",
     dashboard: "Dashboard",
@@ -16,6 +17,7 @@ var NAV_HREFS = {
     admin: "admin.html"
 };
 
+// Liens autorisés pour chaque rôle.
 function navKeysForRole(role) {
     if (role === "admin") return ["accueil", "admin"];
     if (role === "ecole" || role === "entreprise") {
@@ -26,6 +28,7 @@ function navKeysForRole(role) {
     return ["accueil", "rejoindre"];
 }
 
+// Reconstruit la liste des liens et garde le lien actif.
 function renderNav(role) {
     var nav = document.querySelector(".mid-section-nav");
     if (!nav) return;
@@ -56,6 +59,7 @@ function renderNav(role) {
 var navRoot = document.querySelector(".mid-section-nav");
 if (navRoot) navRoot.style.visibility = "hidden";
 
+// Récupère le rôle connecté pour afficher la bonne navigation.
 fetch("/api/me.php", { credentials: "same-origin" })
     .then(function (res) {
         return res.ok ? res.json() : null;

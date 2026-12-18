@@ -1,3 +1,4 @@
+/* Page de création / modification d'un quiz : conteneur centré au-dessus du fond animé. */
 .create-page {
     width: min(1050px, 90%);
     margin: 0 auto;
@@ -7,7 +8,7 @@
 }
 
 /* INTRODUCTION */
-
+/* En-tête : intitulé, titre et phrase qui décrit le type de questionnaire. */
 .create-heading {
     text-align: center;
     margin-bottom: 48px;
@@ -47,7 +48,7 @@
 }
 
 /* CARTES PRINCIPALES */
-
+/* Carte en verre qui regroupe chaque partie du formulaire. */
 .create-card {
     padding: 32px;
     margin-bottom: 24px;
@@ -64,6 +65,7 @@
     -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
+/* Titre de section avec son numéro (1, 2, 3). */
 .section-heading {
     display: flex;
     align-items: center;
@@ -105,7 +107,7 @@
 }
 
 /* CHAMPS DE FORMULAIRE */
-
+/* Champs texte, listes déroulantes et zones de texte du formulaire. */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -168,6 +170,7 @@
     color: var(--text-color);
 }
 
+/* Grille à deux colonnes pour placer deux champs sur une ligne. */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -179,12 +182,13 @@
 }
 
 /* PARAMÈTRES */
-
+/* Options du quiz : tentatives, code, dates, correction (école). */
 .settings-grid {
     display: grid;
     gap: 15px;
 }
 
+/* Ligne de paramètre : texte à gauche, contrôle à droite. */
 .setting-item {
     display: flex;
     align-items: center;
@@ -215,6 +219,7 @@
 /* Checkbox des paramètres
    From Uiverse.io by ozgeozkaraa01 - https://uiverse.io/ozgeozkaraa01/curly-rabbit-54
    MIT License, Copyright (c) ozgeozkaraa01 (Özgenur Özkara) */
+/* Case à cocher personnalisée (coche et petite animation). */
 
 .quiz-check {
     position: relative;
@@ -298,7 +303,7 @@
 }
 
 /* Interrupteur */
-
+/* Interrupteur on/off pour activer les tentatives multiples. */
 .switch {
     position: relative;
     display: inline-block;
@@ -354,6 +359,7 @@
 
 /* Limite des tentatives */
 
+/* Masque le champ de limite et les options cachées (ex. options école pour une entreprise). */
 .attempts-limit[hidden],
 .setting-item[hidden] {
     display: none;
@@ -392,7 +398,7 @@
 }
 
 /* QUESTIONS */
-
+/* Liste des questions et de leurs réponses. */
 .questions-heading {
     margin-bottom: 26px;
 }
@@ -536,7 +542,7 @@
 }
 
 /* Propositions */
-
+/* Une proposition : case bonne réponse (école), texte et bouton supprimer. */
 .answers-container {
     display: grid;
     gap: 10px;
@@ -577,7 +583,7 @@
 }
 
 /* Radio de bonne réponse */
-
+/* Case cochée pour désigner la ou les bonnes réponses (école). */
 .correct-answer {
     display: flex;
     align-items: center;
@@ -629,7 +635,7 @@
 }
 
 /* Bouton réponse */
-
+/* Bouton pour ajouter une proposition (6 maximum). */
 .add-answer-btn {
     margin-top: 15px;
     padding: 9px 14px;
@@ -654,7 +660,7 @@
 }
 
 /* AJOUTER UNE QUESTION */
-
+/* Grand bouton pour ajouter une nouvelle question. */
 .add-question-btn {
     display: flex;
     align-items: center;
@@ -690,7 +696,7 @@
 }
 
 /* BOUTONS FINAUX */
-
+/* Boutons Annuler et Enregistrer en bas du formulaire. */
 .form-actions {
     display: flex;
     align-items: center;
@@ -764,7 +770,7 @@
 }
 
 /* MESSAGES */
-
+/* Messages de retour affichés sous le formulaire. */
 #form-feedback {
     margin-top: 22px;
     text-align: center;
@@ -782,7 +788,7 @@
 }
 
 /* RESPONSIVE */
-
+/* Adaptations pour tablette et mobile. */
 @media (max-width: 700px) {
 
     .create-page {

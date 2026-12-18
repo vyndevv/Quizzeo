@@ -5,6 +5,7 @@
 
 function validerQuiz(array $data, bool $estEcole): array
 {
+    // Lecture des informations générales du quiz.
     $titre = trim((string) ($data['titre'] ?? ''));
     $description = trim((string) ($data['description'] ?? ''));
     $tentativesMultiples = !empty($data['tentatives_multiples']);
@@ -12,6 +13,7 @@ function validerQuiz(array $data, bool $estEcole): array
     $sansCode = !empty($data['sans_code']);
     $questions = $data['questions'] ?? null;
 
+    // Le titre est obligatoire et limité à 255 caractères.
     if ($titre === '') {
         throw new InvalidArgumentException('Le titre du quiz est obligatoire.');
     }
@@ -20,6 +22,7 @@ function validerQuiz(array $data, bool $estEcole): array
         throw new InvalidArgumentException('Le titre du quiz est trop long.');
     }
 
+    // Il faut au moins une question.
     if (!is_array($questions) || count($questions) === 0) {
         throw new InvalidArgumentException('Ajoutez au moins une question.');
     }
@@ -68,6 +71,7 @@ function validerQuiz(array $data, bool $estEcole): array
         $dateFermeture = $verif->format('Y-m-d H:i:s');
     }
 
+    // La fermeture doit être après l'ouverture.
     if ($dateOuverture !== null && $dateFermeture !== null && $dateFermeture <= $dateOuverture) {
         throw new InvalidArgumentException('La date de fin doit être après la date de début.');
     }
@@ -83,6 +87,7 @@ function validerQuiz(array $data, bool $estEcole): array
         $pointsNegatifs = !empty($data['points_negatifs']) ? 1 : 0;
     }
 
+    // Validation de chaque question et de ses réponses.
     $questionsValidees = [];
     foreach ($questions as $question) {
         $enonce = trim((string) ($question['intitule'] ?? ''));
@@ -92,6 +97,7 @@ function validerQuiz(array $data, bool $estEcole): array
         $penalite = 0.0;
         $choixValides = [];
 
+        // L'intitulé de chaque question est obligatoire.
         if ($enonce === '') {
             throw new InvalidArgumentException('Chaque question doit avoir un intitulé.');
         }
@@ -173,6 +179,7 @@ function validerQuiz(array $data, bool $estEcole): array
         ];
     }
 
+    // On renvoie les données normalisées, prêtes à être enregistrées.
     return [
         'titre' => $titre,
         'description' => $description !== '' ? $description : null,

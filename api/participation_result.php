@@ -3,17 +3,20 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../algo/notation.php';
 
+// Toutes les réponses de ce fichier sont envoyées au format JSON.
 header('Content-Type: application/json; charset=utf-8');
 
 // Le participant (ou tout utilisateur connecté pour ses propres tentatives) consulte sa correction.
 $user = requireActiveUser();
 
+// La correction se consulte avec la méthode GET.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
     exit;
 }
 
+// On récupère l'identifiant de la participation à afficher.
 $userId = (int) $user['id_utilisateur'];
 $idParticipation = (int) ($_GET['id_participation'] ?? 0);
 
@@ -23,6 +26,7 @@ if ($idParticipation <= 0) {
     exit;
 }
 
+// On charge la participation, mais seulement si elle appartient à l'utilisateur connecté.
 try {
     $pdo = getDatabase();
 
@@ -37,6 +41,7 @@ try {
     $stmt->execute([$idParticipation, $userId]);
     $participation = $stmt->fetch();
 
+    // Participation inexistante ou appartenant à quelqu'un d'autre.
     if (!$participation) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Participation introuvable.']);
@@ -99,6 +104,7 @@ try {
         }
     }
 
+    // On assemble le détail de chaque question avec les choix et la réponse du participant.
     $questions = [];
     $scores = [];
     $score = 0.0;
@@ -158,6 +164,7 @@ try {
         }
     }
 
+    // On renvoie le quiz, le score, la note sur 20 et le détail des questions.
     echo json_encode([
         'success' => true,
         'participation' => [
@@ -179,6 +186,7 @@ try {
         'note_sur_20' => $noteSur20,
         'questions' => $questions,
     ]);
+// Erreur de base de données : on journalise le détail et on renvoie un message générique.
 } catch (PDOException $e) {
     error_log('Erreur participation_result.php : ' . $e->getMessage());
     http_response_code(500);

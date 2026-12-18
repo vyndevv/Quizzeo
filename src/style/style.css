@@ -1,9 +1,11 @@
+/* Réinitialisation : marges et padding à zéro, tailles calculées avec border-box. */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
+/* Variables de couleurs utilisées dans tout le site. */
 :root {
     --text-color: #1c2138;
     --accent-color: rgb(235, 180, 35);
@@ -11,6 +13,7 @@
     --accent-glow: rgba(250, 205, 80, 0.45);
 }
 
+/* Fond de secours et police par défaut. */
 body {
     /* Couleur de repli : le fond animé (React) vient par-dessus. */
     background: #f7f5f2;
@@ -176,6 +179,7 @@ body {
 }
 
 /* --- PAGE COMPTE --- */
+/* Mise en page de la page compte : carte principale puis carte des quiz. */
 .auth.account {
     padding: 48px 5% 64px;
 }
@@ -215,6 +219,7 @@ body {
     filter: drop-shadow(0 22px 34px rgba(28, 33, 56, 0.22));
 }
 
+/* Colonne de droite : avatar, nom, rôle et informations du compte. */
 .account-body {
     padding: 6px 0;
 }
@@ -264,6 +269,7 @@ body {
     margin-top: 4px;
 }
 
+/* Grille à 2 colonnes des informations du compte (nom, email, dates...). */
 .account-details {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -334,6 +340,7 @@ body {
     min-width: 0;
 }
 
+/* Badge du rôle : couleur et icône différentes selon école, entreprise ou utilisateur. */
 .account-role {
     display: inline-flex;
     align-items: center;
@@ -380,6 +387,7 @@ body {
     --role-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2.5'/%3E%3Cpath d='M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7'/%3E%3C/svg%3E");
 }
 
+/* Bouton rouge de déconnexion. */
 .auth-submit.account-logout {
     margin-top: 22px;
     background: linear-gradient(180deg, #d9263e 0%, #a31b30 100%);
@@ -453,6 +461,7 @@ body {
     font-size: 13px;
 }
 
+/* Ligne d'un quiz : titre et infos à gauche, actions à droite. */
 .account-quiz {
     display: flex;
     align-items: center;
@@ -502,6 +511,7 @@ body {
     font-weight: 600;
 }
 
+/* Bouton d'action jaune clair (Modifier, Publier, Partager, Résultats). */
 .account-quiz-action {
     padding: 7px 14px;
     border-radius: 999px;
@@ -538,6 +548,7 @@ a.account-quiz-action {
     outline-offset: 2px;
 }
 
+/* Variante rouge pour Supprimer et Désactiver. */
 .account-quiz-action.account-quiz-delete {
     border-color: rgba(200, 35, 59, 0.4);
     background: rgba(200, 35, 59, 0.08);
@@ -550,7 +561,7 @@ a.account-quiz-action {
 }
 
 /* Fenêtre de partage d'un quiz */
-
+/* Fenêtre centrée avec fond sombre : QR code, lien et code du quiz. */
 .share-modal[hidden] {
     display: none;
 }
@@ -662,6 +673,7 @@ a.account-quiz-action {
     outline-offset: 2px;
 }
 
+/* Deux boutons pour ouvrir les formulaires du profil. */
 .account-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -669,6 +681,7 @@ a.account-quiz-action {
     margin-top: 16px;
 }
 
+/* Bouton jaune pour modifier les informations ou le mot de passe. */
 .account-action {
     display: flex;
     align-items: center;
@@ -738,6 +751,7 @@ a.account-quiz-action {
     }
 }
 
+/* Panneau de formulaire qui s'ouvre dans la carte du compte. */
 .auth-form.account-form {
     margin-top: 12px;
     padding: 16px 16px 16px;
@@ -873,6 +887,7 @@ a.account-quiz-action {
 }
 
 /* --- HERO --- */
+/* Partie d'accueil : texte à gauche, illustration à droite. */
 .hero {
     display: grid;
     grid-template-columns: 0.95fr 1.05fr;
@@ -905,6 +920,7 @@ a.account-quiz-action {
     display: block;
 }
 
+/* Mots en jaune et en italique dans le titre. */
 .hero-title-accent {
     color: var(--accent-color);
     font-family: "Playfair Display", "Montserrat", serif;
@@ -914,6 +930,7 @@ a.account-quiz-action {
     padding-right: 0.04em;
 }
 
+/* Paragraphe d'accroche sous le titre. */
 .hero-text {
     margin: 18px 0 28px;
     max-width: 52ch;
@@ -925,6 +942,7 @@ a.account-quiz-action {
     line-height: 1.65;
 }
 
+/* Boutons d'action du hero (jaune puis blanc). */
 .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1009,6 +1027,7 @@ a.account-quiz-action {
 }
 
 /* --- SECTION « COMMENT ÇA MARCHE » --- */
+/* Section des étapes : liste à gauche, classement d'exemple à droite. */
 .steps {
     padding: 76px 5% 92px;
     border-top: 1px solid rgba(28, 33, 56, 0.08);
@@ -1100,6 +1119,7 @@ a.account-quiz-action {
     padding: var(--step-pad-y) 0;
 }
 
+/* Numéro d'étape en contour rouge. */
 .step-num {
     text-align: center;
     color: transparent;
@@ -1118,6 +1138,7 @@ a.account-quiz-action {
     }
 }
 
+/* Titre et texte d'une étape. */
 .step-title {
     color: var(--text-color);
     font-family: "Montserrat", "Fjalla One", sans-serif;
@@ -1234,6 +1255,7 @@ a.account-quiz-action {
 }
 
 /* --- PIED DE PAGE --- */
+/* Pied de page : logo, liens et mentions. */
 .site-footer {
     border-top: 1px solid rgba(28, 33, 56, 0.08);
     background: rgba(255, 255, 255, 0.55);
@@ -1308,6 +1330,7 @@ a.account-quiz-action {
 }
 
 /* --- PAGE DE CONNEXION --- */
+/* Page de connexion et d'inscription : carte en verre avec formulaire. */
 .auth {
     display: grid;
     place-items: center;
@@ -1381,6 +1404,7 @@ a.account-quiz-action {
     line-height: 1.55;
 }
 
+/* Formulaire : champs, mot de passe, bouton. */
 .auth-form {
     margin-top: 26px;
 }
@@ -1398,6 +1422,7 @@ a.account-quiz-action {
     font-weight: 600;
 }
 
+/* Champ avec icône et bordure jaune quand il a le focus. */
 .auth-input {
     position: relative;
     display: flex;
@@ -1490,6 +1515,7 @@ a.account-quiz-action {
     stroke: rgba(250, 205, 80, 0.9);
 }
 
+/* Bouton œil pour afficher ou masquer le mot de passe. */
 .auth-eye {
     display: grid;
     place-items: center;
@@ -1603,6 +1629,7 @@ a.account-quiz-action {
     text-underline-offset: 3px;
 }
 
+/* Message d'erreur ou de succès sous le formulaire. */
 .auth-feedback {
     margin-top: 16px;
     font-family: "Plus Jakarta Sans", "Oswald", sans-serif;
@@ -1623,6 +1650,7 @@ a.account-quiz-action {
     color: #c8233b;
 }
 
+/* Bouton principal jaune de connexion ou d'inscription. */
 .auth-submit {
     width: 100%;
     margin-top: 22px;
@@ -1681,6 +1709,7 @@ a.account-quiz-action {
 }
 
 /* --- RESPONSIVE (TABLETTE) --- */
+/* Règles pour les écrans jusqu'à 1024 px. */
 @media (max-width: 1024px) {
     .hero {
         grid-template-columns: 1fr;
@@ -1719,6 +1748,7 @@ a.account-quiz-action {
 }
 
 /* --- RESPONSIVE (MOBILE) --- */
+/* Règles pour les écrans jusqu'à 768 px. */
 @media (max-width: 768px) {
     .quizzeo-nav {
         height: 64px;
@@ -1832,6 +1862,7 @@ a.account-quiz-action {
 }
 
 /* --- PAGE ADMINISTRATION --- */
+/* Page de l'administrateur : listes des utilisateurs et des quiz. */
 .auth.admin {
     padding: 48px 5% 64px;
 }
@@ -1866,6 +1897,7 @@ a.account-quiz-action {
     overflow-x: auto;
 }
 
+/* Tableaux de l'administration et du tableau de bord. */
 .admin-table {
     width: 100%;
     border-collapse: collapse;
@@ -1902,6 +1934,7 @@ a.account-quiz-action {
     color: rgba(28, 33, 56, 0.5);
 }
 
+/* Badges Actif (vert) et Désactivé (rouge). */
 .admin-badge {
     display: inline-flex;
     align-items: center;
@@ -1928,6 +1961,7 @@ a.account-quiz-action {
     white-space: nowrap;
 }
 
+/* Mobile : carte d'administration plus compacte. */
 @media (max-width: 720px) {
     .auth-card.admin-card {
         padding: 24px 20px;
@@ -1935,6 +1969,7 @@ a.account-quiz-action {
 }
 
 /* --- TABLEAU DE BORD (école, entreprise, utilisateur) --- */
+/* Mise en page du tableau de bord : cartes empilées. */
 .dash {
     display: grid;
     gap: 22px;
@@ -1944,6 +1979,7 @@ a.account-quiz-action {
     padding: 40px 5% 64px;
 }
 
+/* Bandeau d'accueil avec le nom et les actions. */
 .dash-hero {
     display: flex;
     align-items: flex-end;
@@ -2029,12 +2065,14 @@ a.account-quiz-action {
     outline-offset: 2px;
 }
 
+/* Grille des cartes de statistiques. */
 .dash-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
 }
 
+/* Une carte de statistique : valeur et libellé. */
 .dash-stat {
     display: flex;
     flex-direction: column;
@@ -2065,6 +2103,7 @@ a.account-quiz-action {
     text-transform: uppercase;
 }
 
+/* Carte qui contient la liste des quiz ou des participations. */
 .dash-card {
     display: block;
     width: 100%;
@@ -2097,6 +2136,7 @@ a.account-quiz-action {
     margin-top: 8px;
 }
 
+/* Badge de statut d'un quiz ou d'une participation. */
 .dash-badge {
     display: inline-flex;
     align-items: center;
@@ -2164,6 +2204,7 @@ a.account-quiz-action {
 }
 
 /* Fenêtre de résultats d'un quiz */
+/* Fenêtre modale centrée avec fond sombre, ouverte par le bouton « Résultats ». */
 .dash-modal[hidden] {
     display: none;
 }
@@ -2218,6 +2259,7 @@ a.account-quiz-action {
     margin-top: 16px;
 }
 
+/* Cartes moyenne, médiane, meilleure et moins bonne note. */
 .dash-results-stats {
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     margin-bottom: 18px;
@@ -2257,6 +2299,7 @@ a.account-quiz-action {
     font-size: 13px;
 }
 
+/* Bloc d'une question dans la fenêtre de résultats. */
 .dash-question {
     margin-top: 18px;
     padding: 18px 20px;
@@ -2277,6 +2320,7 @@ a.account-quiz-action {
     font-weight: 600;
 }
 
+/* Barres de pourcentage par choix de réponse. */
 .dash-bars {
     display: grid;
     gap: 12px;
@@ -2326,6 +2370,7 @@ a.account-quiz-action {
     white-space: nowrap;
 }
 
+/* Liste des réponses libres des participants. */
 .dash-free-list {
     display: grid;
     gap: 8px;
@@ -2359,12 +2404,14 @@ a.account-quiz-action {
     font-weight: 600;
 }
 
+/* Tablette : 2 colonnes de statistiques. */
 @media (max-width: 900px) {
     .dash-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
+/* Mobile : colonnes empilées et fenêtre de résultats plus étroite. */
 @media (max-width: 720px) {
     .dash {
         padding: 28px 16px 48px;
@@ -2397,6 +2444,7 @@ a.account-quiz-action {
 }
 
 /* --- TOASTS (messages temporaires) --- */
+/* Messages temporaires affichés en haut à droite pendant 4 secondes. */
 .toast-container {
     position: fixed;
     top: 92px;

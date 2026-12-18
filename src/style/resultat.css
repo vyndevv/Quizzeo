@@ -1,3 +1,4 @@
+/* Page de résultat d'un quiz : conteneur centré au-dessus du fond animé. */
 .result-page {
     width: min(1040px, 90%);
     margin: 0 auto;
@@ -6,6 +7,7 @@
     z-index: 1;
 }
 
+/* Carte principale : illustration à gauche, résumé du score à droite. */
 .result-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -40,6 +42,7 @@
     pointer-events: none;
 }
 
+/* Image de l'illustration, sans recolor ni étoile. */
 .result-img {
     position: relative;
     display: block;
@@ -74,6 +77,7 @@
     letter-spacing: -1px;
 }
 
+/* Grand score affiché : note /20 ou points obtenus. */
 .result-score {
     display: flex;
     align-items: baseline;
@@ -117,6 +121,7 @@
     font-weight: 600;
 }
 
+/* Message selon le score (parfait, très bon, moyen, encouragement). */
 .result-message {
     margin: 8px 0 0;
     color: rgba(28, 33, 56, 0.7);
@@ -137,6 +142,7 @@
     font-size: 12px;
 }
 
+/* Boutons en bas de la carte (rejouer, revenir au tableau de bord). */
 .result-actions {
     display: flex;
     flex-wrap: wrap;
@@ -210,7 +216,7 @@
 }
 
 /* Correction détaillée */
-
+/* Carte qui liste chaque question avec la réponse du participant et la bonne réponse. */
 .result-correction[hidden] {
     display: none;
 }
@@ -236,6 +242,7 @@
     font-weight: 800;
 }
 
+/* Bloc d'une question corrigée. */
 .result-question {
     padding: 20px;
     margin-bottom: 16px;
@@ -288,6 +295,7 @@
     font-weight: 600;
 }
 
+/* Badges de correction : bonne réponse (vert), incorrecte (rouge), partielle (jaune). */
 .result-badge {
     display: inline-flex;
     align-items: center;
@@ -325,6 +333,7 @@
     background: rgba(28, 33, 56, 0.06);
 }
 
+/* Liste des propositions avec les mentions « Votre réponse » et « Bonne réponse ». */
 .result-choices {
     display: grid;
     gap: 8px;
@@ -367,6 +376,7 @@
     gap: 6px;
 }
 
+/* Réponse libre du participant affichée sous la question. */
 .result-libre {
     margin: 12px 0 0;
     padding: 10px 12px;
@@ -379,6 +389,7 @@
     font-weight: 500;
 }
 
+/* Adaptations mobiles de la correction. */
 @media (max-width: 640px) {
     .result-correction {
         padding: 24px 18px;
