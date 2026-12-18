@@ -4,6 +4,8 @@
     - Rôle école/utilisateur
     - Création de BDD
     - Responsable de l’ergonomie et de l'expérience UX/UI. 
+    - Responsable des algos php tel que accessibilte.php, classement.php, correction.php, notation.php, statistique.php
+    - Relecture des codes php en generale ( Avec Thelyo)
 
 
 # Thelyo
