@@ -50,7 +50,7 @@ J'ai créé huit tables :
 
 J'ai défini les clés primaires, les clés étrangères et les contraintes d'intégrité.
 
-Nous avons également choisi d'accorder les mêmes fonctionnalités de création et de participation aux écoles, entreprises et simples utilisateurs, tout en conservant un rôle administrateur distinct.
+Comme demande on a des fonctionnalites differentes en fonction du statut.
 
 ## 12h23 — Développement de mes premiers algorithmes
 
@@ -69,13 +69,8 @@ J'ai choisi PHP natif afin de faciliter leur intégration au backend et leur com
 
 ## Travail collaboratif avec Thelyo
 
-J'ai également participé au développement ou à la relecture de neuf algorithmes complémentaires :
+Nous nous sommes partages les algos php.
 
-- Difficulté et discrimination.
-- Génération et génération pondérée.
-- Mélange de Fisher-Yates.
-- Progression et recommandation.
-- Répétition espacée et révision adaptative.
 
 ## Communication avec la base de données
 
@@ -108,6 +103,8 @@ Nous avons réduit le nombre d'algorithmes de 14 à 5 afin de simplifier le proj
 
 Les cinq algorithmes conservés correspondent à mes développements personnels.
 
+J'avais ecris certains algo soit en francais soit en python pour l'IA. Cependant j'avais egalement envoye mon gg doc, avec certaines idees bonus. En relisant les differents codes j'ai compris que l'IA avait fait des algos inutiles et inspirer de mes idees qui ne pouvait pas etre adapter car nous n'aurions pas eu le temps de les adapter.
+
 ### Accessibilité
 
 - Vérification des dates d'ouverture et de fermeture.
@@ -136,7 +133,7 @@ J'ai également utilisé les transactions SQL (`beginTransaction`, `commit`, `ro
 
 ## Intégration au site
 
-J'ai participé à l'intégration de mes algorithmes aux API PHP à l'aide de Freebuff.
+J'ai participé à l'intégration de mes algorithmes aux API PHP.
 
 J'ai étudié les interactions entre le frontend, le backend, mes algorithmes et ma base de données.
 
@@ -156,7 +153,7 @@ Complexité du calcul : O(n).
 
 ### Statistiques
 
-J'ai revu les calculs de moyenne, de médiane, de variance et d'écart-type.
+J'ai revu les calculs de moyenne, de médiane, de variance. 
 
 Contrairement au classement, les statistiques prennent en compte toutes les tentatives notées.
 
