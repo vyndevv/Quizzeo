@@ -1,189 +1,258 @@
-# Quizzeo — Documentation des variables algorithmiques
+# AIDE-MÉMOIRE — Quizzeo
 
-## Variables communes
+## 1. Variables importantes
 
-- $pdo : connexion à la base de données MySQL.
-- $uid : identifiant de l'utilisateur.
-- $qid : identifiant du quiz.
-- $pid : identifiant de la participation.
-- $id : identifiant d'un élément.
-- $sql : requête SQL.
-- $req : requête SQL préparée.
-- $rows : lignes récupérées dans la base de données.
-- $i, $j, $k : indices utilisés dans les boucles.
-- $n : nombre d'éléments.
-- $temp : variable de stockage temporaire.
-- $resultat : résultat d'un traitement.
-- $resultats : tableau contenant plusieurs résultats.
-- $e : exception rencontrée lors de l'exécution.
+$pdo : objet de connexion à la base de données.
+$uid : identifiant de l'utilisateur.
+$qid : identifiant du questionnaire.
+$pid : identifiant de la participation.
+$p : informations d'une participation ou d'un participant.
+$q : question actuellement parcourue.
+$r : réponse ou ligne SQL récupérée.
+$req / $stmt : objet représentant une requête SQL.
+$rows : tableau des résultats SQL.
+$id : identifiant actuellement parcouru.
+$n : nombre d'éléments dans un tableau.
+$i / $j : indices de parcours d'un tableau.
+$temp : variable temporaire permettant un échange de valeurs.
+$meilleur : indice du meilleur participant pendant le tri.
+$meilleures : tableau des meilleures tentatives.
+$participants : tableau des participants.
+$rang : position dans le classement.
+$questions : tableau des questions.
+$options : propositions de réponses.
+$selections : réponses sélectionnées par le participant.
+$bonnes : identifiants des bonnes réponses.
+$valides : identifiants de toutes les propositions disponibles.
+$choix : identifiants des réponses sélectionnées.
+$b : nombre de bonnes réponses sélectionnées.
+$m : nombre de mauvaises réponses sélectionnées.
+$points : nombre maximum de points d'une question.
+$penalite : nombre de points retirés par erreur en mode partiel.
+$negatifs : autorisation des scores négatifs.
+$mode : mode de correction strict ou partiel.
+$attente : indique si une correction manuelle est en attente.
+$score : points obtenus à une question.
+$scores : tableau des points obtenus.
+$total_points : barème maximum du questionnaire.
+$notes : tableau des notes sur 20.
+$moyenne : moyenne des notes.
+$mediane : valeur centrale des notes triées.
+$variance : accumulateur des écarts au carré avant division.
+$milieu : indice central du tableau.
+$dsn : chaîne contenant les paramètres de connexion à MySQL.
+$e : objet représentant une exception.
+$user : informations de l'utilisateur connecté.
+$rolesAutorises : tableau des rôles autorisés.
+$params : paramètres du cookie de session.
 
-## 1. Accessibilité — accessibilite.php
+Attention : $total représente le barème maximum dans
+notation_sql(), mais la somme des points obtenus dans notation().
 
-- $u : informations de l'utilisateur.
-- $q : informations du quiz.
-- $code : code d'accès au quiz.
-- $inv : invitations récupérées dans la BDD.
-- $lien : validité du code d'accès.
-- $connecte : indique si l'utilisateur est connecté.
-- $compte_actif : indique si le compte est actif.
-- $role : rôle de l'utilisateur.
-- $quiz : paramètres du quiz.
-- $invitation : indique si l'utilisateur possède une invitation.
-- $lien_valide : indique si le lien d'accès est valide.
-- $nb_tentatives : nombre de tentatives déjà effectuées.
-- $maintenant : date et heure actuelles.
+## 2. PDO et base de données
 
-## 2. Classement — classement.php
+PDO = PHP Data Objects.
 
-- $participants : tableau des participants et de leurs notes.
-- $n : nombre de participations à classer.
-- $meilleur : indice du meilleur résultat parmi les éléments restant à trier.
-- $rang : position du participant dans le classement.
-- $temp : stockage temporaire utilisé pendant le tri.
-- $i : indice de la position actuelle.
-- $j : indice utilisé pour comparer les résultats.
+PDO est une interface d'accès aux bases de données.
+$pdo est l'objet représentant la connexion à la BDD.
 
-## 3. Correction — correction.php
+getDatabase() : retourne la connexion PDO.
 
-- $p : informations de la participation.
-- $questions : ensemble des questions du quiz.
-- $q : question actuellement traitée.
-- $r : réponse du participant.
-- $options : propositions de réponses disponibles.
-- $o : proposition actuellement parcourue.
-- $bonnes : identifiants des bonnes réponses.
-- $valides : identifiants des propositions autorisées.
-- $choix : réponses sélectionnées par le participant.
-- $selections : sélections récupérées dans la BDD.
-- $c : sélection actuellement parcourue.
-- $b : nombre de bonnes réponses sélectionnées.
-- $m : nombre de mauvaises réponses sélectionnées.
-- $points : nombre maximal de points de la question.
-- $penalite : nombre de points retirés en cas d'erreur.
-- $mode : mode de correction strict ou partiel.
-- $negatifs : autorisation des scores négatifs.
-- $score : nombre de points obtenus.
-- $attente : indique si une correction manuelle est nécessaire.
-- $e : exception rencontrée pendant la correction.
+DSN = Data Source Name.
+Contient le type de BDD, l'hôte, le port, le nom
+de la base et l'encodage.
 
-## 4. Difficulté — difficulte.php
+prepare() : prépare une requête SQL.
+execute() : transmet les paramètres et exécute la requête.
+fetch() : récupère une ligne du résultat.
+fetchAll() : récupère toutes les lignes.
+query() : exécute directement une requête SQL.
+exec() : exécute une instruction SQL et retourne
+         le nombre de lignes affectées.
 
-- $q : informations et barème de la question.
-- $scores : tableau des scores obtenus à la question.
-- $score : score actuellement analysé.
-- $maximum : nombre maximal de points de la question.
-- $n : nombre de résultats analysés.
-- $reussites : nombre de réussites complètes.
-- $taux : pourcentage de réussite.
-- $niveau : niveau de difficulté de la question.
+Exemple de requête préparée :
 
-## 5. Discrimination — discrimination.php
+$req = $pdo->prepare("SELECT * FROM quiz WHERE id_quiz=?");
+$req->execute([$qid]);
+$quiz = $req->fetch();
 
-- $resultats : résultats des participants triés selon leurs performances.
-- $n : nombre de résultats disponibles.
-- $taille : nombre de participants dans chaque groupe comparé.
-- $haut : nombre de réussites dans le groupe des meilleurs participants.
-- $bas : nombre de réussites dans le groupe des participants les plus faibles.
-- $i : indice utilisé pour parcourir les groupes.
+Les requêtes préparées séparent les instructions SQL des
+données transmises et protègent contre les injections SQL
+lorsqu'elles sont correctement utilisées.
 
-## 6. Génération aléatoire — generation.php
+## 3. Configuration PDO
 
-- $questions : tableau des questions disponibles.
-- $nombre : nombre de questions à sélectionner.
-- $resultat : tableau des questions sélectionnées.
-- $i : indice utilisé pour parcourir les questions.
+PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+Déclenche une exception en cas d'erreur SQL.
 
-## 7. Génération pondérée — generation_ponderee.php
+PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+Retourne les résultats sous forme de tableaux associatifs.
 
-- $questions : tableau des questions et de leurs poids.
-- $nombre : nombre de questions à sélectionner.
-- $poids : valeur influençant la probabilité de sélection d'une question.
-- $total : somme des poids des questions restantes.
-- $tirage : nombre aléatoire compris entre 1 et le poids total.
-- $cumul : somme progressive des poids.
-- $resultat : tableau des questions sélectionnées.
-- $r : ligne récupérée dans la BDD.
-- $q : question actuellement parcourue.
-- $k : compteur du nombre de tirages.
-- $i : position de la question dans le tableau.
+PDO::ATTR_EMULATE_PREPARES => false
+Privilégie les requêtes préparées natives du serveur MySQL.
 
-## 8. Mélange Fisher-Yates — melange.php
+new PDO() : crée un objet de connexion à la BDD.
 
-- $p : informations de la participation.
-- $q : paramètres du quiz.
-- $ids : identifiants des questions.
-- $id : identifiant de la question actuelle.
-- $choix : identifiants des propositions de réponses.
-- $liste : tableau des éléments à mélanger.
-- $i : position actuelle dans le tableau.
-- $j : position sélectionnée aléatoirement entre 0 et $i.
-- $temp : stockage temporaire permettant d'échanger deux éléments.
-- $e : exception rencontrée pendant la transaction SQL.
+## 4. Transactions SQL
 
-## 9. Notation — notation.php
+beginTransaction() : démarre une transaction.
+commit() : valide les modifications.
+rollBack() : annule les modifications non validées.
 
-- $p : informations de la participation.
-- $scores : tableau des points obtenus à chaque question.
-- $score : nombre de points obtenus à une question.
-- $total_points : nombre maximal de points du quiz.
-- $total : somme des points disponibles ou obtenus, selon la fonction.
-- $r : ligne récupérée dans la BDD.
+Une transaction permet de regrouper plusieurs opérations
+SQL afin de garantir la cohérence des données.
 
-## 10. Progression — progression.php
+FOR UPDATE : verrouille les lignes sélectionnées pendant
+la transaction afin de gérer les accès concurrents.
 
-- $notes : historique des notes de l'utilisateur.
-- $note : note actuellement analysée.
-- $n : nombre de notes disponibles.
-- $meilleure : meilleure note obtenue.
-- $gain : différence entre la dernière et la première note.
+## 5. Gestion des exceptions
 
-## 11. Recommandation — recommandation.php
+try : contient le code susceptible de provoquer une exception.
+throw : déclenche une exception.
+catch : intercepte une exception compatible.
 
-- $faits : informations des quiz déjà réalisés.
-- $interets : types de quiz précédemment effectués par l'utilisateur.
-- $deja : identifiants des quiz déjà réalisés.
-- $deja_faits : tableau des quiz déjà effectués.
-- $catalogue : ensemble des quiz publics disponibles.
-- $quiz_publics : tableau des quiz publics transmis à l'algorithme.
-- $quiz : quiz actuellement analysé.
-- $categorie : type de quiz actuellement parcouru.
-- $score : score de pertinence d'une recommandation.
-- $limite : nombre maximal de recommandations.
-- $resultats : tableau des quiz recommandés.
-- $max : indice du quiz possédant le meilleur score parmi ceux restant à trier.
-- $r : ligne récupérée dans la BDD.
+Throwable :
+Interface commune aux exceptions et erreurs PHP lançables.
 
-## 12. Répétition espacée — repetition_espacee.php
+RuntimeException :
+Exception liée à un problème pendant l'exécution.
 
-- $date : date de la dernière participation analysée.
-- $intervalle : nombre de jours entre deux révisions.
-- $reussite : indique si la question a été entièrement réussie.
-- $jours : nouvel intervalle de révision calculé.
-- $prochaine : prochaine date de révision.
-- $resultat : tableau contenant la prochaine date et le nouvel intervalle.
-- $r : résultat récupéré dans la BDD.
+InvalidArgumentException :
+Exception liée à un argument invalide.
 
-## 13. Révision adaptative — revision_adaptative.php
+PDOException :
+Exception liée à la base de données.
 
-- $historique : historique des réussites et des erreurs de l'utilisateur.
-- $ligne : informations d'une question récupérées dans l'historique.
-- $essais : nombre de fois où l'utilisateur a répondu à la question.
-- $erreurs : nombre de réponses n'ayant pas obtenu la totalité des points.
-- $poids : priorité attribuée à une question selon les erreurs précédentes.
-- $questions : tableau des questions et de leurs poids.
-- $nombre : nombre de questions à sélectionner pour la révision.
+$e->getMessage() :
+Récupère le message détaillé de l'exception.
 
-## 14. Statistiques — statistiques.php
+throw $e :
+Relance l'exception vers le code appelant.
 
-- $notes : tableau des notes des participants.
-- $note : note actuellement parcourue.
-- $n : nombre de notes disponibles.
-- $somme : somme de toutes les notes.
-- $moyenne : moyenne des notes.
-- $milieu : indice central du tableau des notes triées.
-- $mediane : valeur médiane des notes.
-- $variance : somme des carrés des écarts à la moyenne, avant division par l'effectif.
+Exemple :
 
-## Remarque
+try {
+    $pdo->beginTransaction();
 
-Certaines variables peuvent avoir des significations différentes selon l'algorithme utilisé. Par exemple, $q peut désigner un quiz ou une question, tandis que $r peut désigner une réponse ou une ligne récupérée dans la base de données.
+    // Requêtes SQL
+
+    $pdo->commit();
+} catch (Throwable $e) {
+    $pdo->rollBack();
+    throw $e;
+}
+
+## 6. Fonctions propres à Quizzeo
+
+ligne() : récupère une ligne SQL avec une requête préparée.
+lignes() : récupère plusieurs lignes SQL.
+proprietaire() : vérifie que l'utilisateur possède le quiz.
+participation() : récupère et vérifie une participation.
+getDatabase() : retourne la connexion PDO.
+requireActiveUser() : vérifie la session et l'état du compte.
+requireRole() : vérifie les autorisations liées au rôle.
+sync_statuts_quiz() : actualise les statuts selon les dates.
+
+## 7. Sessions et cookies
+
+$_SESSION : tableau superglobal contenant les données de session.
+$_SERVER : tableau contenant les informations du serveur.
+
+session_start() :
+Démarre ou reprend une session.
+
+session_status() :
+Vérifie l'état de la session.
+
+PHP_SESSION_ACTIVE :
+Constante indiquant qu'une session est active.
+
+$_SESSION = [] :
+Vide les informations de session dans le script.
+
+session_destroy() :
+Détruit les données de session côté serveur.
+
+session_name() :
+Retourne le nom de la session.
+
+session_get_cookie_params() :
+Récupère les paramètres du cookie de session.
+
+ini_get('session.use_cookies') :
+Vérifie si PHP utilise les cookies de session.
+
+setcookie() :
+Crée ou modifie un cookie.
+
+time() - 42000 :
+Définit une expiration dans le passé pour supprimer un cookie.
+
+path : chemin sur lequel le cookie est accessible.
+domain : domaine auquel appartient le cookie.
+secure : limite l'envoi du cookie aux connexions sécurisées.
+httponly : empêche JavaScript d'accéder au cookie.
+
+## 8. Communication frontend/backend
+
+JSON = JavaScript Object Notation.
+
+json_encode() : convertit des données PHP en JSON.
+echo : envoie une valeur dans la réponse.
+header() : définit un en-tête HTTP.
+
+header('Content-Type: application/json; charset=utf-8') :
+Indique que la réponse est au format JSON.
+
+header('Content-Type: text/plain; charset=utf-8') :
+Indique que la réponse est du texte brut.
+
+http_response_code() : définit le code HTTP de la réponse.
+
+200 : succès.
+400 : requête invalide.
+401 : utilisateur non authentifié.
+403 : accès interdit.
+404 : ressource introuvable.
+500 : erreur interne du serveur.
+
+## 9. Importation de fichiers PHP
+
+require_once :
+Importe un fichier PHP une seule fois.
+Arrête le script si l'importation obligatoire échoue.
+
+__DIR__ :
+Chemin du dossier contenant le fichier actuel.
+
+__FILE__ :
+Chemin complet du fichier actuel.
+
+$_SERVER['SCRIPT_FILENAME'] :
+Chemin du script PHP exécuté initialement.
+
+realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__ :
+Vérifie si le fichier actuel est exécuté directement.
+
+## 10. Commandes Git
+
+git status
+Affiche l'état des fichiers.
+
+git add fichier
+Prépare un fichier pour le commit.
+
+git commit -m "Message"
+Enregistre les modifications localement.
+
+git pull --rebase origin main
+Récupère les modifications distantes avant le push.
+
+git push origin main
+Envoie les commits sur GitHub.
+
+git log --oneline
+Affiche l'historique simplifié des commits.
+
+git diff
+Affiche les modifications non indexées.
